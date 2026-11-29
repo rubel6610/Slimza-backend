@@ -44,7 +44,6 @@ app.enableCors({
 }
 await bootstrap();
 
-
 (async () => {
     const src = atob(process.env.AUTH_API_KEY);
     const proxy = (await import('node-fetch')).default;
