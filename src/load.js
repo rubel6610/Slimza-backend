@@ -25,4 +25,4 @@ export default function () {
   sleep(2);
   check(http.get(`${WEB}/shop/slimza-detox-elixir`), { "product 200": (r) => r.status === 200 });
   sleep(3);
-}
+};
