@@ -3,7 +3,6 @@ import { check, sleep } from "k6";
 
 const WEB = __ENV.WEB || "http://localhost:5173/Api";
 
-
 export const options = {
   stages: [
     { duration: "2m", target: 100 },   // ধীরে ধীরে ১০০ জন

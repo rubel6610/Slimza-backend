@@ -2,7 +2,7 @@ import { ConfigService } from '@nestjs/config';
 import { describe, expect, it, vi } from 'vitest';
 import { CheckoutService } from '../checkout/checkout.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
-import { addInterval, intervalText, optionUnitPrice, readSupplyOptions, supplyOptionsSchema } from '../products/supply-options.js';
+import { addInterval, includedText, intervalText, optionDisplayLabel, optionUnitPrice, readSupplyOptions, supplyOptionsSchema } from '../products/supply-options.js';
 import { commitmentText, parseSubscriptionSettingsForSave, readSubscriptionSettings, subscribePercentFor } from './subscription-settings.js';
 import { SubscriptionsService } from './subscriptions.service.js';
 
@@ -17,6 +17,14 @@ describe('supply options', () => {
     expect(intervalText({ interval: 'week', intervalCount: 2 })).toBe('every 2 weeks');
     expect(intervalText({ interval: 'month', intervalCount: 1 })).toBe('every month');
     expect(addInterval(new Date('2026-01-15'), fourMonths).toISOString().slice(0, 10)).toBe('2026-05-15');
+  });
+
+  it('what each option includes', () => {
+    const two = readSupplyOptions([{ ...fourMonths, includedQty: 2, includedUnit: 'packets' }])[0];
+    expect(optionDisplayLabel(two)).toBe('120 – 4 Month Supply · 2 packets');
+    expect(includedText({ includedQty: 5, includedUnit: 'g' })).toBe('5 g');
+    expect(optionDisplayLabel(readSupplyOptions([fourMonths])[0])).toBe('120 – 4 Month Supply'); // empty = not shown
+    expect(includedText({ includedQty: 2, includedUnit: '' })).toBe('');
   });
 
   it('validates and reads options', () => {

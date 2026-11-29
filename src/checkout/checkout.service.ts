@@ -38,7 +38,7 @@ import {
   SUBSCRIPTION_SETTINGS_KEY,
   type SubscriptionSettings,
 } from '../subscriptions/subscription-settings.js';
-import { fallbackOption, intervalLabel, intervalText, optionUnitPrice, readSupplyOptions, type SupplyOption } from '../products/supply-options.js';
+import { fallbackOption, intervalLabel, optionDisplayLabel, intervalText, optionUnitPrice, readSupplyOptions, type SupplyOption } from '../products/supply-options.js';
 import { WalletService } from '../wallet/wallet.service.js';
 import { SubscriptionsService } from '../subscriptions/subscriptions.service.js';
 import type {
@@ -267,7 +267,7 @@ export class CheckoutService {
           productId: line.productId,
           productName: name,
           productImage: image,
-          sizeLabel: option.label,
+          sizeLabel: optionDisplayLabel(option),
           planLabel: frequency ? `Subscribe & Save · ${frequency.label}` : 'One-time purchase',
           quantity: line.qty,
           unitPrice,
