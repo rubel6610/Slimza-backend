@@ -313,6 +313,13 @@ model Product {
   supplyOptions   Json?
   /// Subscribe & Save available for this product (needs supply options)
   subscriptionEnabled Boolean @default(false)
+  /// Discovery Pack sachet (Dashboard → Discovery Pack): sold one by one from the homepage section,
+  /// through the normal basket / checkout, but never listed with the products (shop, search, bundles,
+  /// Dashboard → Products). Set when created; it never changes.
+  isSachet        Boolean   @default(false)
+  /// Information tabs on the product page ("Products description", "Shipping Info", … — any the admin
+  /// adds): [{ id, title, body (Markdown) }] in display order. Empty / null = no tabs.
+  infoTabs        Json?
   /// Stripe Product used for this product's subscriptions (created on first use)
   stripeProductId String?
   createdAt       DateTime  @default(now())
@@ -327,6 +334,7 @@ model Product {
   @@index([publishStatus])
   @@index([featured])
   @@index([archivedAt])
+  @@index([isSachet])
   @@index([price])
   /// Full-text search (src/products/product-search.ts): one index per searchable column,
   /// plus one on both for relevance ranking.

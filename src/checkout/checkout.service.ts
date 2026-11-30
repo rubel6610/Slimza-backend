@@ -24,6 +24,7 @@ import {
   UserRole,
 } from '../generated/prisma/enums.js';
 import { evaluateCouponStatus } from '../coupons/coupons.service.js';
+import { DISCOVERY_PACK_CMS_KEY, sachetCouponsAllowed } from '../discovery-pack/discovery-pack-config.js';
 import { ACCOUNT_ACCESS_SELECT, assertAccountUsable } from '../users/account-access.js';
 import { LoyaltyService } from '../loyalty/loyalty.service.js';
 import { MailService } from '../mail/mail.service.js';
@@ -193,6 +194,8 @@ export class CheckoutService {
     // Packed weight (grams) of everything, for international shipping.
     const shippingConfig = await this.loadShippingConfig();
     let weightGrams = 0;
+    // Discovery Pack sachets in this order (coupons may be switched off for them).
+    let sachetSubtotal = 0;
     const subscriptionLines: CalculatedPricing['subscriptionLines'] = [];
     let subscriptionSettings: SubscriptionSettings | null = null;
 
@@ -206,6 +209,7 @@ export class CheckoutService {
       // Supply option chosen on the product page (Dashboard → Products → Purchase options)
       let option: SupplyOption | null = null;
       let canSubscribe = false;
+      let isSachet = false;
       const sizeType = 'powder' as const;
 
       {
@@ -232,7 +236,8 @@ export class CheckoutService {
           const productOptions = readSupplyOptions(dbProduct.supplyOptions);
           // No option named (quick add, "Buy again"…) → the product's first option.
           option = line.optionId ? (productOptions.find((o) => o.id === line.optionId) ?? null) : fallbackOption(productOptions);
-          canSubscribe = dbProduct.subscriptionEnabled;
+          canSubscribe = dbProduct.subscriptionEnabled && !dbProduct.isSachet;
+          isSachet = dbProduct.isSachet;
           if (line.optionId && !option) {
             throw new BadRequestException(`That supply option for "${dbProduct.name}" is no longer available. Please choose it again.`);
           }
@@ -259,6 +264,7 @@ export class CheckoutService {
         const unitPrice = frequency && !subscriptionSettings?.discountOnFirstOrder ? optionUnitPrice(option, 'once') : recurringPrice;
         const lineTotal = round2(unitPrice * line.qty);
         rawLinesSubtotal += lineTotal;
+        if (isSachet) sachetSubtotal += lineTotal;
         // Tax on the full option price — Subscribe & Save never lowers the tax.
         const optionTax = taxFor(lineTax, option.price, line.qty);
         weightGrams += (option.weightGrams ?? shippingConfig.defaultItemWeightGrams) * line.qty;
@@ -369,7 +375,17 @@ export class CheckoutService {
       promoRate = 0;
       appliedPromoCode = null;
     }
-    const couponBase = bundleConfig.discounts.allowCoupons ? subtotal : round2(rawLinesSubtotal);
+    // Dashboard → Discovery Pack → "Allow coupon codes on sachets" off → sachets are never discounted,
+    // and a basket with nothing else a coupon can reduce can't use one at all.
+    const sachetsExcluded = sachetSubtotal > 0 && !(await this.loadSachetCouponsAllowed());
+    const couponBase = round2(
+      (bundleConfig.discounts.allowCoupons ? subtotal : rawLinesSubtotal) - (sachetsExcluded ? sachetSubtotal : 0),
+    );
+    if (appliedPromoCode && sachetsExcluded && couponBase <= 0) {
+      if (options?.strictPromo) throw new BadRequestException("Coupon codes can't be used on sachets.");
+      promoRate = 0;
+      appliedPromoCode = null;
+    }
     const discount = round2(couponBase * promoRate);
     // Subscribe & Save renewals keep the price of this order: the coupon stays on every delivery
     // (e.g. £49.98 → 50% code = £24.99 first order → 15% Subscribe & Save = £21.24 every renewal).
@@ -505,7 +521,7 @@ export class CheckoutService {
     for (const b of active) {
       const lines: BundleLine[] = b.items.map((item) => {
         const p = byId.get(item.productId);
-        if (!p || p.archivedAt || p.publishStatus !== 'published') {
+        if (!p || p.archivedAt || p.publishStatus !== 'published' || p.isSachet) {
           throw new BadRequestException(
             `${p ? `"${p.name}"` : 'A product in your bundle'} is no longer available. Please rebuild your bundle.`,
           );
@@ -1401,6 +1417,11 @@ export class CheckoutService {
 
   /** Dashboard → Shipping settings (CMS section "shipping"), or the defaults. */
   /** Dashboard → Subscriptions → Settings (store-wide discount, first-order discount), or the defaults. */
+  private async loadSachetCouponsAllowed(): Promise<boolean> {
+    const record = this.prisma.cmsSection?.findUnique ? await this.prisma.cmsSection.findUnique({ where: { key: DISCOVERY_PACK_CMS_KEY } }) : null;
+    return sachetCouponsAllowed(record?.data);
+  }
+
   private async loadSubscriptionSettings(): Promise<SubscriptionSettings> {
     const record = this.prisma.cmsSection?.findUnique ? await this.prisma.cmsSection.findUnique({ where: { key: SUBSCRIPTION_SETTINGS_KEY } }) : null;
     return readSubscriptionSettings(record?.data);

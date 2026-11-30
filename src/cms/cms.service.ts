@@ -30,6 +30,14 @@ import {
   parseWellnessHubForSave,
   WELLNESS_HUB_CMS_KEY,
 } from '../wellness-hub/wellness-hub-config.js';
+import {
+  DISCOVERY_PACK_CMS_KEY,
+  parseDiscoveryPackForSave,
+} from '../discovery-pack/discovery-pack-config.js';
+import {
+  parseProductDisclaimerForSave,
+  PRODUCT_DISCLAIMER_CMS_KEY,
+} from '../product-disclaimer/product-disclaimer-config.js';
 import { MediaService } from '../media/media.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import {
@@ -179,6 +187,16 @@ export class CmsService {
     }
     if (key === WELLNESS_HUB_CMS_KEY) {
       const parsed = parseWellnessHubForSave(data);
+      if (!parsed.ok) throw new BadRequestException(parsed.message);
+      data = parsed.data;
+    }
+    if (key === PRODUCT_DISCLAIMER_CMS_KEY) {
+      const parsed = parseProductDisclaimerForSave(data);
+      if (!parsed.ok) throw new BadRequestException(parsed.message);
+      data = parsed.data;
+    }
+    if (key === DISCOVERY_PACK_CMS_KEY) {
+      const parsed = parseDiscoveryPackForSave(data);
       if (!parsed.ok) throw new BadRequestException(parsed.message);
       data = parsed.data;
     }

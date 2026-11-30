@@ -1882,6 +1882,8 @@ export const ProductScalarFieldEnum = {
   packsPerMonth: 'packsPerMonth',
   supplyOptions: 'supplyOptions',
   subscriptionEnabled: 'subscriptionEnabled',
+  isSachet: 'isSachet',
+  infoTabs: 'infoTabs',
   stripeProductId: 'stripeProductId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',

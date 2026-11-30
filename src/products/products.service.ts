@@ -234,6 +234,7 @@ export class ProductsService {
       brand: query.brand ?? '',
       tag: query.tag ?? '',
       featured: query.featured ?? '',
+      sachets: query.sachets ?? 'exclude',
       sort: query.sort ?? '',
       page: query.page ?? 1,
       limit: query.limit ?? 50,
@@ -246,7 +247,11 @@ export class ProductsService {
   private async loadAll(query: Partial<QueryProductInput> = {}, isAdmin = false) {
     // Each condition is pushed into AND, so search + category + brand… all apply together.
     // (Before, the category's OR replaced the search's OR and the search was ignored.)
-    const and: Prisma.ProductWhereInput[] = [archiveWhere(resolveArchiveFilter(query.archived, isAdmin))];
+    const and: Prisma.ProductWhereInput[] = [
+      archiveWhere(resolveArchiveFilter(query.archived, isAdmin)),
+      // Discovery Pack sachets are only ever listed on their own (homepage section + its dashboard page).
+      { isSachet: query.sachets === 'only' },
+    ];
 
     if (query.q) {
       and.push(...searchTermsWhere(parseSearchTerms(query.q)));
@@ -387,7 +392,9 @@ export class ProductsService {
         supplyDuration: input.supplyDuration ?? '1 Month',
         packsPerMonth: input.packsPerMonth ?? 1,
         supplyOptions: (input.supplyOptions ?? []) as unknown as Prisma.InputJsonValue,
-        subscriptionEnabled: Boolean(input.subscriptionEnabled && input.supplyOptions?.length),
+        subscriptionEnabled: Boolean(!input.isSachet && input.subscriptionEnabled && input.supplyOptions?.length),
+        isSachet: input.isSachet ?? false,
+        infoTabs: (input.infoTabs ?? []) as unknown as Prisma.InputJsonValue,
       },
     });
 
@@ -455,7 +462,8 @@ export class ProductsService {
         ...(input.supplyDuration !== undefined && { supplyDuration: input.supplyDuration }),
         ...(input.packsPerMonth !== undefined && { packsPerMonth: input.packsPerMonth }),
         ...(input.supplyOptions !== undefined && { supplyOptions: input.supplyOptions as unknown as Prisma.InputJsonValue }),
-        ...(input.subscriptionEnabled !== undefined && { subscriptionEnabled: input.subscriptionEnabled }),
+        ...(input.subscriptionEnabled !== undefined && { subscriptionEnabled: input.subscriptionEnabled && !existing.isSachet }),
+        ...(input.infoTabs !== undefined && { infoTabs: input.infoTabs as unknown as Prisma.InputJsonValue }),
       },
     });
 
