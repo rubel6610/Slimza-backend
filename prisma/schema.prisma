@@ -208,6 +208,11 @@ model Order {
   promoCode       String?
   total           Float
   currency        String        @default("gbp")
+  /// Currency the customer was viewing prices in (header switcher) when they ordered. Payment is
+  /// always in GBP (`total`); this is for Earnings → income by currency.
+  displayCurrency String        @default("GBP") @db.VarChar(3)
+  /// 1 GBP = displayRate of displayCurrency at the time of the order (Dashboard → Currencies).
+  displayRate     Float         @default(1)
   status          OrderStatus   @default(PLACED)
   paymentStatus   PaymentStatus @default(PENDING)
   paymentMode     String        @default("stripe")
@@ -230,6 +235,7 @@ model Order {
   @@index([paymentIntentId])
   @@index([orderNumber])
   @@index([archivedAt])
+  @@index([paymentStatus, createdAt])
 }
 
 model RefundRequest {

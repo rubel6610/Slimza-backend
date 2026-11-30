@@ -72,6 +72,8 @@ export const confirmOrderSchema = z.object({
   /** Must match what was sent to create-payment-intent. */
   pointsToRedeem: z.number().int().min(0).max(10_000_000).optional().default(0),
   acceptSubscriptionTerms: z.boolean().optional().default(false),
+  /** Currency the customer was viewing prices in (payment is still GBP). Recorded for Earnings. */
+  displayCurrency: z.string().trim().regex(/^[A-Za-z]{3}$/).optional(),
 });
 export type ConfirmOrderInput = z.infer<typeof confirmOrderSchema>;
 

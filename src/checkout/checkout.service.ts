@@ -25,6 +25,7 @@ import {
 } from '../generated/prisma/enums.js';
 import { evaluateCouponStatus } from '../coupons/coupons.service.js';
 import { DISCOVERY_PACK_CMS_KEY, sachetCouponsAllowed } from '../discovery-pack/discovery-pack-config.js';
+import { CURRENCY_CMS_KEY, displayCurrencyFor } from '../currency/currency-config.js';
 import { ACCOUNT_ACCESS_SELECT, assertAccountUsable } from '../users/account-access.js';
 import { LoyaltyService } from '../loyalty/loyalty.service.js';
 import { MailService } from '../mail/mail.service.js';
@@ -851,6 +852,9 @@ export class CheckoutService {
       ? await this.loyaltyService.pointsForOrder(finalUserId, pricing.pointsEligibleSpend)
       : 0;
 
+    // Earnings by currency: what the customer was viewing in, at today's rate (from the server's config).
+    const display = await this.resolveDisplayCurrency(input.displayCurrency);
+
     const order = await this.prisma.order.create({
       data: {
         orderNumber,
@@ -873,6 +877,8 @@ export class CheckoutService {
         promoCode: pricing.promoCode,
         total: pricing.total,
         currency: 'gbp',
+        displayCurrency: display.code,
+        displayRate: display.rate,
         status: orderStatus,
         paymentStatus,
         paymentMode: input.paymentMode ?? 'stripe',
@@ -1417,6 +1423,12 @@ export class CheckoutService {
 
   /** Dashboard → Shipping settings (CMS section "shipping"), or the defaults. */
   /** Dashboard → Subscriptions → Settings (store-wide discount, first-order discount), or the defaults. */
+  private async resolveDisplayCurrency(code?: string | null): Promise<{ code: string; rate: number }> {
+    if (!code || code.toUpperCase() === 'GBP') return { code: 'GBP', rate: 1 };
+    const record = this.prisma.cmsSection?.findUnique ? await this.prisma.cmsSection.findUnique({ where: { key: CURRENCY_CMS_KEY } }) : null;
+    return displayCurrencyFor(record?.data, code);
+  }
+
   private async loadSachetCouponsAllowed(): Promise<boolean> {
     const record = this.prisma.cmsSection?.findUnique ? await this.prisma.cmsSection.findUnique({ where: { key: DISCOVERY_PACK_CMS_KEY } }) : null;
     return sachetCouponsAllowed(record?.data);

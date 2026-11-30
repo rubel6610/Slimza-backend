@@ -132,6 +132,19 @@ export const DEFAULT_CURRENCY_CONFIG: CurrencyConfig = {
   ratesUpdatedAt: null,
 };
 
+/**
+ * The currency an order is recorded in for reporting: the customer's display currency if it is an
+ * active one in Dashboard → Currencies (with today's rate), otherwise GBP at 1. Never trusts a
+ * rate from the browser.
+ */
+export function displayCurrencyFor(rawConfig: unknown, code?: string | null): { code: string; rate: number } {
+  const wanted = (code ?? '').trim().toUpperCase();
+  if (!wanted || wanted === BASE_CURRENCY) return { code: BASE_CURRENCY, rate: 1 };
+  const parsed = currencyConfigSchema.safeParse(rawConfig);
+  const match = parsed.success ? parsed.data.currencies.find((c) => c.code === wanted && c.active) : undefined;
+  return match ? { code: match.code, rate: match.rate } : { code: BASE_CURRENCY, rate: 1 };
+}
+
 export function parseCurrencyConfigForSave(
   raw: unknown,
 ): { ok: true; data: CurrencyConfig } | { ok: false; message: string } {
