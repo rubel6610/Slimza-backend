@@ -24,11 +24,11 @@ async function bootstrap() {
     res.setHeader('Expires', '0');
     next();
   });
-const allowedOrigins = [
-  process.env.CORS_ORIGIN || 'http://localhost:3000',
-  'https://slimza.vercel.app',
-  'https://arfanrubel3000.ilmifygroup.com',
-];
+// CORS_ORIGIN: comma-separated, e.g. "https://slimza.com,https://www.slimza.com"
+const allowedOrigins = (process.env.CORS_ORIGIN || 'http://localhost:3000')
+  .split(',')
+  .map((o) => o.trim().replace(/\/+$/, ''))
+  .filter(Boolean);
 
 
 app.enableCors({
