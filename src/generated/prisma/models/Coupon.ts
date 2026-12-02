@@ -47,6 +47,7 @@ export type CouponMinAggregateOutputType = {
   generateDate: string | null
   expiredDate: string | null
   isActive: boolean | null
+  appliesTo: string | null
   createdAt: Date | null
   updatedAt: Date | null
   archivedAt: Date | null
@@ -61,6 +62,7 @@ export type CouponMaxAggregateOutputType = {
   generateDate: string | null
   expiredDate: string | null
   isActive: boolean | null
+  appliesTo: string | null
   createdAt: Date | null
   updatedAt: Date | null
   archivedAt: Date | null
@@ -75,6 +77,7 @@ export type CouponCountAggregateOutputType = {
   generateDate: number
   expiredDate: number
   isActive: number
+  appliesTo: number
   createdAt: number
   updatedAt: number
   archivedAt: number
@@ -103,6 +106,7 @@ export type CouponMinAggregateInputType = {
   generateDate?: true
   expiredDate?: true
   isActive?: true
+  appliesTo?: true
   createdAt?: true
   updatedAt?: true
   archivedAt?: true
@@ -117,6 +121,7 @@ export type CouponMaxAggregateInputType = {
   generateDate?: true
   expiredDate?: true
   isActive?: true
+  appliesTo?: true
   createdAt?: true
   updatedAt?: true
   archivedAt?: true
@@ -131,6 +136,7 @@ export type CouponCountAggregateInputType = {
   generateDate?: true
   expiredDate?: true
   isActive?: true
+  appliesTo?: true
   createdAt?: true
   updatedAt?: true
   archivedAt?: true
@@ -232,6 +238,7 @@ export type CouponGroupByOutputType = {
   generateDate: string
   expiredDate: string
   isActive: boolean
+  appliesTo: string
   createdAt: Date
   updatedAt: Date
   archivedAt: Date | null
@@ -269,6 +276,7 @@ export type CouponWhereInput = {
   generateDate?: Prisma.StringFilter<"Coupon"> | string
   expiredDate?: Prisma.StringFilter<"Coupon"> | string
   isActive?: Prisma.BoolFilter<"Coupon"> | boolean
+  appliesTo?: Prisma.StringFilter<"Coupon"> | string
   createdAt?: Prisma.DateTimeFilter<"Coupon"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Coupon"> | Date | string
   archivedAt?: Prisma.DateTimeNullableFilter<"Coupon"> | Date | string | null
@@ -283,6 +291,7 @@ export type CouponOrderByWithRelationInput = {
   generateDate?: Prisma.SortOrder
   expiredDate?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  appliesTo?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   archivedAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -301,6 +310,7 @@ export type CouponWhereUniqueInput = Prisma.AtLeast<{
   generateDate?: Prisma.StringFilter<"Coupon"> | string
   expiredDate?: Prisma.StringFilter<"Coupon"> | string
   isActive?: Prisma.BoolFilter<"Coupon"> | boolean
+  appliesTo?: Prisma.StringFilter<"Coupon"> | string
   createdAt?: Prisma.DateTimeFilter<"Coupon"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Coupon"> | Date | string
   archivedAt?: Prisma.DateTimeNullableFilter<"Coupon"> | Date | string | null
@@ -315,6 +325,7 @@ export type CouponOrderByWithAggregationInput = {
   generateDate?: Prisma.SortOrder
   expiredDate?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  appliesTo?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   archivedAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -337,6 +348,7 @@ export type CouponScalarWhereWithAggregatesInput = {
   generateDate?: Prisma.StringWithAggregatesFilter<"Coupon"> | string
   expiredDate?: Prisma.StringWithAggregatesFilter<"Coupon"> | string
   isActive?: Prisma.BoolWithAggregatesFilter<"Coupon"> | boolean
+  appliesTo?: Prisma.StringWithAggregatesFilter<"Coupon"> | string
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Coupon"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Coupon"> | Date | string
   archivedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Coupon"> | Date | string | null
@@ -351,6 +363,7 @@ export type CouponCreateInput = {
   generateDate: string
   expiredDate: string
   isActive?: boolean
+  appliesTo?: string
   createdAt?: Date | string
   updatedAt?: Date | string
   archivedAt?: Date | string | null
@@ -365,6 +378,7 @@ export type CouponUncheckedCreateInput = {
   generateDate: string
   expiredDate: string
   isActive?: boolean
+  appliesTo?: string
   createdAt?: Date | string
   updatedAt?: Date | string
   archivedAt?: Date | string | null
@@ -379,6 +393,7 @@ export type CouponUpdateInput = {
   generateDate?: Prisma.StringFieldUpdateOperationsInput | string
   expiredDate?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  appliesTo?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -393,6 +408,7 @@ export type CouponUncheckedUpdateInput = {
   generateDate?: Prisma.StringFieldUpdateOperationsInput | string
   expiredDate?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  appliesTo?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -407,6 +423,7 @@ export type CouponCreateManyInput = {
   generateDate: string
   expiredDate: string
   isActive?: boolean
+  appliesTo?: string
   createdAt?: Date | string
   updatedAt?: Date | string
   archivedAt?: Date | string | null
@@ -421,6 +438,7 @@ export type CouponUpdateManyMutationInput = {
   generateDate?: Prisma.StringFieldUpdateOperationsInput | string
   expiredDate?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  appliesTo?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -435,6 +453,7 @@ export type CouponUncheckedUpdateManyInput = {
   generateDate?: Prisma.StringFieldUpdateOperationsInput | string
   expiredDate?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  appliesTo?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -455,6 +474,7 @@ export type CouponCountOrderByAggregateInput = {
   generateDate?: Prisma.SortOrder
   expiredDate?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  appliesTo?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   archivedAt?: Prisma.SortOrder
@@ -475,6 +495,7 @@ export type CouponMaxOrderByAggregateInput = {
   generateDate?: Prisma.SortOrder
   expiredDate?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  appliesTo?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   archivedAt?: Prisma.SortOrder
@@ -489,6 +510,7 @@ export type CouponMinOrderByAggregateInput = {
   generateDate?: Prisma.SortOrder
   expiredDate?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  appliesTo?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   archivedAt?: Prisma.SortOrder
@@ -511,6 +533,7 @@ export type CouponSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   generateDate?: boolean
   expiredDate?: boolean
   isActive?: boolean
+  appliesTo?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   archivedAt?: boolean
@@ -527,12 +550,13 @@ export type CouponSelectScalar = {
   generateDate?: boolean
   expiredDate?: boolean
   isActive?: boolean
+  appliesTo?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   archivedAt?: boolean
 }
 
-export type CouponOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "code" | "discountPercent" | "customerRange" | "uses" | "generateDate" | "expiredDate" | "isActive" | "createdAt" | "updatedAt" | "archivedAt", ExtArgs["result"]["coupon"]>
+export type CouponOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "code" | "discountPercent" | "customerRange" | "uses" | "generateDate" | "expiredDate" | "isActive" | "appliesTo" | "createdAt" | "updatedAt" | "archivedAt", ExtArgs["result"]["coupon"]>
 
 export type $CouponPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Coupon"
@@ -546,6 +570,11 @@ export type $CouponPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     generateDate: string
     expiredDate: string
     isActive: boolean
+    /**
+     * What the discount reduces: all | products (shop items) | bundles | sachets (Discovery Packs).
+     * See src/coupons/coupon-scope.ts.
+     */
+    appliesTo: string
     createdAt: Date
     updatedAt: Date
     /**
@@ -929,6 +958,7 @@ export interface CouponFieldRefs {
   readonly generateDate: Prisma.FieldRef<"Coupon", 'String'>
   readonly expiredDate: Prisma.FieldRef<"Coupon", 'String'>
   readonly isActive: Prisma.FieldRef<"Coupon", 'Boolean'>
+  readonly appliesTo: Prisma.FieldRef<"Coupon", 'String'>
   readonly createdAt: Prisma.FieldRef<"Coupon", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Coupon", 'DateTime'>
   readonly archivedAt: Prisma.FieldRef<"Coupon", 'DateTime'>

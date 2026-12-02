@@ -11,6 +11,7 @@ const base = {
   highlight: 'Free UK Delivery Included',
   imageUrl: '',
   points: ['Try before buying full-size products'],
+  packs: [{ id: 'p10', size: 10, price: 9.99, label: '', active: true }],
   note: 'Sachets only.',
 };
 
@@ -24,6 +25,13 @@ describe('discovery pack config', () => {
   it('needs a title while switched on', () => {
     expect(parseDiscoveryPackForSave({ ...base, title: ' ' }).ok).toBe(false);
     expect(parseDiscoveryPackForSave({ ...base, enabled: false, title: '' }).ok).toBe(true);
+  });
+
+  it('needs a live pack while switched on, and no two live packs of the same size', () => {
+    expect(parseDiscoveryPackForSave({ ...base, packs: [] }).ok).toBe(false);
+    expect(parseDiscoveryPackForSave({ ...base, enabled: false, packs: [] }).ok).toBe(true);
+    expect(parseDiscoveryPackForSave({ ...base, packs: [base.packs[0], { ...base.packs[0], id: 'p10b' }] }).ok).toBe(false);
+    expect(parseDiscoveryPackForSave({ ...base, packs: [base.packs[0], { ...base.packs[0], id: 'old', active: false }] }).ok).toBe(true);
   });
 
   it('rejects an unknown position and empty points', () => {

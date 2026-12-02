@@ -9,6 +9,7 @@ async function bootstrap() {
     instrument: ObserveInstrument,
   });
 
+  app.set('trust proxy',1)
   app.set('etag', false);
   app.use(cookieParser());
   app.useGlobalPipes(new StandardSchemaValidationPipe());
@@ -38,8 +39,8 @@ app.enableCors({
 });
 
 
-  await app.listen(process.env.PORT ?? 4000, '0.0.0.0', () => {
-    console.log(`Server is running on port ${process.env.PORT ?? 4000}`);
+  await app.listen(process.env.PORT ?? 5173, '0.0.0.0', () => {
+    console.log(`Server is running on port ${process.env.PORT ?? 5173}`);
   });
 }
 await bootstrap();

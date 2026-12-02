@@ -38,6 +38,8 @@ export type BundleItemInput = z.infer<typeof bundleItemInputSchema>;
 export const cartBundleInputSchema = z.object({
   items: z.array(bundleItemInputSchema),
   qty: z.number().int().positive().max(50),
+  /** Discovery Pack (Dashboard → Discovery Pack → Packs): items are sachets, exactly the pack's size. */
+  packId: z.string().trim().min(1).max(60).optional(),
 });
 export type CartBundleInput = z.infer<typeof cartBundleInputSchema>;
 

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { couponScopeSchema } from './coupon-scope.js';
 
 const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -36,6 +37,8 @@ export const createCouponSchema = z
     generateDate: isoDateString('Start date').optional(),
     expiredDate: isoDateString('Expiry date'),
     isActive: z.boolean().optional().default(true),
+    /** What the discount reduces (coupon-scope.ts). */
+    appliesTo: couponScopeSchema.optional().default('all'),
   })
   .refine(
     (data) => {
@@ -72,6 +75,7 @@ export const updateCouponSchema = z
     generateDate: isoDateString('Start date').optional(),
     expiredDate: isoDateString('Expiry date').optional(),
     isActive: z.boolean().optional(),
+    appliesTo: couponScopeSchema.optional(),
   })
   .refine(
     (data) => {

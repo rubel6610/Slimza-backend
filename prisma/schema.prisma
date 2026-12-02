@@ -323,6 +323,8 @@ model Product {
   /// through the normal basket / checkout, but never listed with the products (shop, search, bundles,
   /// Dashboard → Products). Set when created; it never changes.
   isSachet        Boolean   @default(false)
+  /// Sachets only: how many of this sachet one Discovery Pack may hold (1 = once per pack). null = no limit.
+  maxPerPack      Int?
   /// Information tabs on the product page ("Products description", "Shipping Info", … — any the admin
   /// adds): [{ id, title, body (Markdown) }] in display order. Empty / null = no tabs.
   infoTabs        Json?
@@ -358,6 +360,9 @@ model Coupon {
   generateDate    String
   expiredDate     String
   isActive        Boolean   @default(true)
+  /// What the discount reduces: all | products (shop items) | bundles | sachets (Discovery Packs).
+  /// See src/coupons/coupon-scope.ts.
+  appliesTo       String    @default("all") @db.VarChar(20)
   createdAt       DateTime  @default(now())
   updatedAt       DateTime  @updatedAt
   /// Soft-delete marker. null = live; set = archived (hidden, restorable). See src/common/archive/archive.ts

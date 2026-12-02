@@ -36,6 +36,7 @@ export type ProductAvgAggregateOutputType = {
   rating: number | null
   reviewCount: number | null
   packsPerMonth: number | null
+  maxPerPack: number | null
 }
 
 export type ProductSumAggregateOutputType = {
@@ -48,6 +49,7 @@ export type ProductSumAggregateOutputType = {
   rating: number | null
   reviewCount: number | null
   packsPerMonth: number | null
+  maxPerPack: number | null
 }
 
 export type ProductMinAggregateOutputType = {
@@ -77,6 +79,7 @@ export type ProductMinAggregateOutputType = {
   packsPerMonth: number | null
   subscriptionEnabled: boolean | null
   isSachet: boolean | null
+  maxPerPack: number | null
   stripeProductId: string | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -110,6 +113,7 @@ export type ProductMaxAggregateOutputType = {
   packsPerMonth: number | null
   subscriptionEnabled: boolean | null
   isSachet: boolean | null
+  maxPerPack: number | null
   stripeProductId: string | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -148,6 +152,7 @@ export type ProductCountAggregateOutputType = {
   supplyOptions: number
   subscriptionEnabled: number
   isSachet: number
+  maxPerPack: number
   infoTabs: number
   stripeProductId: number
   createdAt: number
@@ -167,6 +172,7 @@ export type ProductAvgAggregateInputType = {
   rating?: true
   reviewCount?: true
   packsPerMonth?: true
+  maxPerPack?: true
 }
 
 export type ProductSumAggregateInputType = {
@@ -179,6 +185,7 @@ export type ProductSumAggregateInputType = {
   rating?: true
   reviewCount?: true
   packsPerMonth?: true
+  maxPerPack?: true
 }
 
 export type ProductMinAggregateInputType = {
@@ -208,6 +215,7 @@ export type ProductMinAggregateInputType = {
   packsPerMonth?: true
   subscriptionEnabled?: true
   isSachet?: true
+  maxPerPack?: true
   stripeProductId?: true
   createdAt?: true
   updatedAt?: true
@@ -241,6 +249,7 @@ export type ProductMaxAggregateInputType = {
   packsPerMonth?: true
   subscriptionEnabled?: true
   isSachet?: true
+  maxPerPack?: true
   stripeProductId?: true
   createdAt?: true
   updatedAt?: true
@@ -279,6 +288,7 @@ export type ProductCountAggregateInputType = {
   supplyOptions?: true
   subscriptionEnabled?: true
   isSachet?: true
+  maxPerPack?: true
   infoTabs?: true
   stripeProductId?: true
   createdAt?: true
@@ -405,6 +415,7 @@ export type ProductGroupByOutputType = {
   supplyOptions: runtime.JsonValue | null
   subscriptionEnabled: boolean
   isSachet: boolean
+  maxPerPack: number | null
   infoTabs: runtime.JsonValue | null
   stripeProductId: string | null
   createdAt: Date
@@ -467,6 +478,7 @@ export type ProductWhereInput = {
   supplyOptions?: Prisma.JsonNullableFilter<"Product">
   subscriptionEnabled?: Prisma.BoolFilter<"Product"> | boolean
   isSachet?: Prisma.BoolFilter<"Product"> | boolean
+  maxPerPack?: Prisma.IntNullableFilter<"Product"> | number | null
   infoTabs?: Prisma.JsonNullableFilter<"Product">
   stripeProductId?: Prisma.StringNullableFilter<"Product"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Product"> | Date | string
@@ -508,6 +520,7 @@ export type ProductOrderByWithRelationInput = {
   supplyOptions?: Prisma.SortOrderInput | Prisma.SortOrder
   subscriptionEnabled?: Prisma.SortOrder
   isSachet?: Prisma.SortOrder
+  maxPerPack?: Prisma.SortOrderInput | Prisma.SortOrder
   infoTabs?: Prisma.SortOrderInput | Prisma.SortOrder
   stripeProductId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -553,6 +566,7 @@ export type ProductWhereUniqueInput = Prisma.AtLeast<{
   supplyOptions?: Prisma.JsonNullableFilter<"Product">
   subscriptionEnabled?: Prisma.BoolFilter<"Product"> | boolean
   isSachet?: Prisma.BoolFilter<"Product"> | boolean
+  maxPerPack?: Prisma.IntNullableFilter<"Product"> | number | null
   infoTabs?: Prisma.JsonNullableFilter<"Product">
   stripeProductId?: Prisma.StringNullableFilter<"Product"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Product"> | Date | string
@@ -594,6 +608,7 @@ export type ProductOrderByWithAggregationInput = {
   supplyOptions?: Prisma.SortOrderInput | Prisma.SortOrder
   subscriptionEnabled?: Prisma.SortOrder
   isSachet?: Prisma.SortOrder
+  maxPerPack?: Prisma.SortOrderInput | Prisma.SortOrder
   infoTabs?: Prisma.SortOrderInput | Prisma.SortOrder
   stripeProductId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -641,6 +656,7 @@ export type ProductScalarWhereWithAggregatesInput = {
   supplyOptions?: Prisma.JsonNullableWithAggregatesFilter<"Product">
   subscriptionEnabled?: Prisma.BoolWithAggregatesFilter<"Product"> | boolean
   isSachet?: Prisma.BoolWithAggregatesFilter<"Product"> | boolean
+  maxPerPack?: Prisma.IntNullableWithAggregatesFilter<"Product"> | number | null
   infoTabs?: Prisma.JsonNullableWithAggregatesFilter<"Product">
   stripeProductId?: Prisma.StringNullableWithAggregatesFilter<"Product"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Product"> | Date | string
@@ -680,6 +696,7 @@ export type ProductCreateInput = {
   supplyOptions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   subscriptionEnabled?: boolean
   isSachet?: boolean
+  maxPerPack?: number | null
   infoTabs?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   stripeProductId?: string | null
   createdAt?: Date | string
@@ -721,6 +738,7 @@ export type ProductUncheckedCreateInput = {
   supplyOptions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   subscriptionEnabled?: boolean
   isSachet?: boolean
+  maxPerPack?: number | null
   infoTabs?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   stripeProductId?: string | null
   createdAt?: Date | string
@@ -762,6 +780,7 @@ export type ProductUpdateInput = {
   supplyOptions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   subscriptionEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isSachet?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  maxPerPack?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   infoTabs?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   stripeProductId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -803,6 +822,7 @@ export type ProductUncheckedUpdateInput = {
   supplyOptions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   subscriptionEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isSachet?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  maxPerPack?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   infoTabs?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   stripeProductId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -844,6 +864,7 @@ export type ProductCreateManyInput = {
   supplyOptions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   subscriptionEnabled?: boolean
   isSachet?: boolean
+  maxPerPack?: number | null
   infoTabs?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   stripeProductId?: string | null
   createdAt?: Date | string
@@ -883,6 +904,7 @@ export type ProductUpdateManyMutationInput = {
   supplyOptions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   subscriptionEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isSachet?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  maxPerPack?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   infoTabs?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   stripeProductId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -922,6 +944,7 @@ export type ProductUncheckedUpdateManyInput = {
   supplyOptions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   subscriptionEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isSachet?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  maxPerPack?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   infoTabs?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   stripeProductId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -967,6 +990,7 @@ export type ProductCountOrderByAggregateInput = {
   supplyOptions?: Prisma.SortOrder
   subscriptionEnabled?: Prisma.SortOrder
   isSachet?: Prisma.SortOrder
+  maxPerPack?: Prisma.SortOrder
   infoTabs?: Prisma.SortOrder
   stripeProductId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -984,6 +1008,7 @@ export type ProductAvgOrderByAggregateInput = {
   rating?: Prisma.SortOrder
   reviewCount?: Prisma.SortOrder
   packsPerMonth?: Prisma.SortOrder
+  maxPerPack?: Prisma.SortOrder
 }
 
 export type ProductMaxOrderByAggregateInput = {
@@ -1013,6 +1038,7 @@ export type ProductMaxOrderByAggregateInput = {
   packsPerMonth?: Prisma.SortOrder
   subscriptionEnabled?: Prisma.SortOrder
   isSachet?: Prisma.SortOrder
+  maxPerPack?: Prisma.SortOrder
   stripeProductId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -1046,6 +1072,7 @@ export type ProductMinOrderByAggregateInput = {
   packsPerMonth?: Prisma.SortOrder
   subscriptionEnabled?: Prisma.SortOrder
   isSachet?: Prisma.SortOrder
+  maxPerPack?: Prisma.SortOrder
   stripeProductId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -1062,6 +1089,7 @@ export type ProductSumOrderByAggregateInput = {
   rating?: Prisma.SortOrder
   reviewCount?: Prisma.SortOrder
   packsPerMonth?: Prisma.SortOrder
+  maxPerPack?: Prisma.SortOrder
 }
 
 export type ProductNullableScalarRelationFilter = {
@@ -1144,6 +1172,7 @@ export type ProductCreateWithoutSubscriptionsInput = {
   supplyOptions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   subscriptionEnabled?: boolean
   isSachet?: boolean
+  maxPerPack?: number | null
   infoTabs?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   stripeProductId?: string | null
   createdAt?: Date | string
@@ -1184,6 +1213,7 @@ export type ProductUncheckedCreateWithoutSubscriptionsInput = {
   supplyOptions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   subscriptionEnabled?: boolean
   isSachet?: boolean
+  maxPerPack?: number | null
   infoTabs?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   stripeProductId?: string | null
   createdAt?: Date | string
@@ -1240,6 +1270,7 @@ export type ProductUpdateWithoutSubscriptionsInput = {
   supplyOptions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   subscriptionEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isSachet?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  maxPerPack?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   infoTabs?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   stripeProductId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1280,6 +1311,7 @@ export type ProductUncheckedUpdateWithoutSubscriptionsInput = {
   supplyOptions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   subscriptionEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isSachet?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  maxPerPack?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   infoTabs?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   stripeProductId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1320,6 +1352,7 @@ export type ProductCreateWithoutProductReviewsInput = {
   supplyOptions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   subscriptionEnabled?: boolean
   isSachet?: boolean
+  maxPerPack?: number | null
   infoTabs?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   stripeProductId?: string | null
   createdAt?: Date | string
@@ -1360,6 +1393,7 @@ export type ProductUncheckedCreateWithoutProductReviewsInput = {
   supplyOptions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   subscriptionEnabled?: boolean
   isSachet?: boolean
+  maxPerPack?: number | null
   infoTabs?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   stripeProductId?: string | null
   createdAt?: Date | string
@@ -1416,6 +1450,7 @@ export type ProductUpdateWithoutProductReviewsInput = {
   supplyOptions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   subscriptionEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isSachet?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  maxPerPack?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   infoTabs?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   stripeProductId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1456,6 +1491,7 @@ export type ProductUncheckedUpdateWithoutProductReviewsInput = {
   supplyOptions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   subscriptionEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isSachet?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  maxPerPack?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   infoTabs?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   stripeProductId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1536,6 +1572,7 @@ export type ProductSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   supplyOptions?: boolean
   subscriptionEnabled?: boolean
   isSachet?: boolean
+  maxPerPack?: boolean
   infoTabs?: boolean
   stripeProductId?: boolean
   createdAt?: boolean
@@ -1580,6 +1617,7 @@ export type ProductSelectScalar = {
   supplyOptions?: boolean
   subscriptionEnabled?: boolean
   isSachet?: boolean
+  maxPerPack?: boolean
   infoTabs?: boolean
   stripeProductId?: boolean
   createdAt?: boolean
@@ -1587,7 +1625,7 @@ export type ProductSelectScalar = {
   archivedAt?: boolean
 }
 
-export type ProductOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "slug" | "name" | "description" | "price" | "originalPrice" | "discountPercent" | "taxIncluded" | "taxType" | "taxValue" | "unlimitedStock" | "stockQuantity" | "stockStatus" | "category" | "categories" | "brand" | "tags" | "publishStatus" | "featured" | "featuredRank" | "offered" | "rating" | "reviewCount" | "image" | "gallery" | "sizes" | "supplyDuration" | "packsPerMonth" | "supplyOptions" | "subscriptionEnabled" | "isSachet" | "infoTabs" | "stripeProductId" | "createdAt" | "updatedAt" | "archivedAt", ExtArgs["result"]["product"]>
+export type ProductOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "slug" | "name" | "description" | "price" | "originalPrice" | "discountPercent" | "taxIncluded" | "taxType" | "taxValue" | "unlimitedStock" | "stockQuantity" | "stockStatus" | "category" | "categories" | "brand" | "tags" | "publishStatus" | "featured" | "featuredRank" | "offered" | "rating" | "reviewCount" | "image" | "gallery" | "sizes" | "supplyDuration" | "packsPerMonth" | "supplyOptions" | "subscriptionEnabled" | "isSachet" | "maxPerPack" | "infoTabs" | "stripeProductId" | "createdAt" | "updatedAt" | "archivedAt", ExtArgs["result"]["product"]>
 export type ProductInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   productReviews?: boolean | Prisma.Product$productReviewsArgs<ExtArgs>
   subscriptions?: boolean | Prisma.Product$subscriptionsArgs<ExtArgs>
@@ -1653,6 +1691,10 @@ export type $ProductPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
      * Dashboard → Products). Set when created; it never changes.
      */
     isSachet: boolean
+    /**
+     * Sachets only: how many of this sachet one Discovery Pack may hold (1 = once per pack). null = no limit.
+     */
+    maxPerPack: number | null
     /**
      * Information tabs on the product page ("Products description", "Shipping Info", … — any the admin
      * adds): [{ id, title, body (Markdown) }] in display order. Empty / null = no tabs.
@@ -2070,6 +2112,7 @@ export interface ProductFieldRefs {
   readonly supplyOptions: Prisma.FieldRef<"Product", 'Json'>
   readonly subscriptionEnabled: Prisma.FieldRef<"Product", 'Boolean'>
   readonly isSachet: Prisma.FieldRef<"Product", 'Boolean'>
+  readonly maxPerPack: Prisma.FieldRef<"Product", 'Int'>
   readonly infoTabs: Prisma.FieldRef<"Product", 'Json'>
   readonly stripeProductId: Prisma.FieldRef<"Product", 'String'>
   readonly createdAt: Prisma.FieldRef<"Product", 'DateTime'>

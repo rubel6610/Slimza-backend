@@ -2,9 +2,11 @@
  * Homepage "Discovery Pack" (starter / taster pack) — CMS section `discovery_pack`
  * (GET /cms, PUT /cms/discovery_pack; managed in Dashboard → Discovery Pack).
  *
- * The sachets are products marked `isSachet` (created and edited on the same dashboard page, sold one by
- * one through the normal basket / checkout, never listed with the other products). This section holds the
- * texts around them: heading, description, highlight, image, selling points, note and where it sits.
+ * The sachets are products marked `isSachet` (created and edited on the same dashboard page, never listed
+ * with the other products). They are sold only in PACKS: the admin sets the pack sizes and prices here
+ * ("10 sachets – £9.99"); the customer picks a pack and fills it with any mix of sachets. A filled pack
+ * goes through the basket / checkout as a bundle line with `packId` (checkout.service.ts pricePacks).
+ * This section also holds the texts: heading, description, highlight, image, selling points, note, position.
  */
 import { z } from 'zod';
 
@@ -23,12 +25,23 @@ export const DISCOVERY_PACK_POSITIONS = [
   'after-reviews',
 ] as const;
 
+/** "10 sachets – £9.99": the customer fills it with exactly `size` sachets, any mix. */
+export const sachetPackSchema = z.object({
+  id: z.string().trim().min(1).max(60),
+  size: z.coerce.number().int().min(1, 'A pack needs at least 1 sachet').max(100),
+  price: z.coerce.number().positive('Give the pack a price').max(10_000),
+  /** Optional name, e.g. "Starter pack" (empty = "10 sachets") */
+  label: text(60),
+  active: z.boolean(),
+});
+export type SachetPack = z.infer<typeof sachetPackSchema>;
+
 export const discoveryPackConfigSchema = z
   .object({
     enabled: z.boolean(),
     position: z.enum(DISCOVERY_PACK_POSITIONS).default('after-features'),
-    /** Coupon codes (incl. the header coupon) also reduce sachets. Off → sachets always full price. */
-    allowCoupons: z.boolean().default(true),
+    /** Pack sizes + prices customers can buy (coupons: per coupon, Dashboard → Coupon code → "Applies to"). */
+    packs: z.array(sachetPackSchema).max(10).default([]),
     /** Small line above the title, e.g. "DISCOVER SOMETHING NEW" */
     eyebrow: text(60),
     title: text(100),
@@ -44,16 +57,31 @@ export const discoveryPackConfigSchema = z
     note: text(300),
   })
   .superRefine((value, ctx) => {
+    const ids = new Set<string>();
+    const sizes = new Set<number>();
+    value.packs.forEach((pack, i) => {
+      if (ids.has(pack.id)) ctx.addIssue({ code: 'custom', message: `Duplicate pack id "${pack.id}"`, path: ['packs', i, 'id'] });
+      if (pack.active && sizes.has(pack.size)) ctx.addIssue({ code: 'custom', message: `Two packs of ${pack.size} sachets`, path: ['packs', i, 'size'] });
+      ids.add(pack.id);
+      if (pack.active) sizes.add(pack.size);
+    });
     if (!value.enabled) return;
+    if (!value.packs.some((p) => p.active)) ctx.addIssue({ code: 'custom', message: 'Add at least one pack customers can buy', path: ['packs'] });
     if (!value.title) ctx.addIssue({ code: 'custom', message: 'Give the section a title', path: ['title'] });
   });
 
 export type DiscoveryPackConfig = z.infer<typeof discoveryPackConfigSchema>;
 
-/** Coupons on sachets? Missing / unreadable section → yes (the shop's normal behaviour). */
-export function sachetCouponsAllowed(raw: unknown): boolean {
-  return !(raw && typeof raw === 'object' && (raw as { allowCoupons?: unknown }).allowCoupons === false);
+/** Saved section for checkout: on/off + live packs (unreadable → off, no packs). */
+export function readSachetPacks(raw: unknown): { enabled: boolean; packs: SachetPack[] } {
+  const parsed = discoveryPackConfigSchema.safeParse(raw);
+  if (!parsed.success) return { enabled: false, packs: [] };
+  return { enabled: parsed.data.enabled, packs: parsed.data.packs.filter((p) => p.active) };
 }
+
+/** "Starter pack · 10 sachets" / "10 sachets" */
+export const packLabel = (pack: Pick<SachetPack, 'size' | 'label'>) =>
+  `${pack.label ? `${pack.label} · ` : ''}${pack.size} sachet${pack.size === 1 ? '' : 's'}`;
 
 export function parseDiscoveryPackForSave(
   raw: unknown,

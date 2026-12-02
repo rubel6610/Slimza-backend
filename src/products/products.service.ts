@@ -394,6 +394,7 @@ export class ProductsService {
         supplyOptions: (input.supplyOptions ?? []) as unknown as Prisma.InputJsonValue,
         subscriptionEnabled: Boolean(!input.isSachet && input.subscriptionEnabled && input.supplyOptions?.length),
         isSachet: input.isSachet ?? false,
+        maxPerPack: input.isSachet ? (input.maxPerPack ?? null) : null,
         infoTabs: (input.infoTabs ?? []) as unknown as Prisma.InputJsonValue,
       },
     });
@@ -464,6 +465,7 @@ export class ProductsService {
         ...(input.supplyOptions !== undefined && { supplyOptions: input.supplyOptions as unknown as Prisma.InputJsonValue }),
         ...(input.subscriptionEnabled !== undefined && { subscriptionEnabled: input.subscriptionEnabled && !existing.isSachet }),
         ...(input.infoTabs !== undefined && { infoTabs: input.infoTabs as unknown as Prisma.InputJsonValue }),
+        ...(input.maxPerPack !== undefined && existing.isSachet && { maxPerPack: input.maxPerPack }),
       },
     });
 

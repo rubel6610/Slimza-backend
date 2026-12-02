@@ -50,6 +50,8 @@ export const createProductSchema = z.object({
   infoTabs: productInfoTabsSchema.optional(),
   /** Discovery Pack sachet (create only — ignored on update). */
   isSachet: z.boolean().optional(),
+  /** Sachets: most of this sachet in one pack (1 = once). null = no limit. */
+  maxPerPack: z.coerce.number().int().min(1).max(100).nullable().optional(),
 });
 export type CreateProductInput = z.infer<typeof createProductSchema>;
 

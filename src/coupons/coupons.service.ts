@@ -1,3 +1,4 @@
+import { readCouponScope, type CouponScope } from './coupon-scope.js';
 import {
   BadRequestException,
   ConflictException,
@@ -30,6 +31,8 @@ export interface SerializedCoupon {
   generateDate: string;
   expiredDate: string;
   isActive: boolean;
+  /** all | products | bundles | sachets (coupon-scope.ts) */
+  appliesTo: CouponScope;
   isExpired: boolean;
   isNotStarted: boolean;
   isLimitReached: boolean;
@@ -104,6 +107,7 @@ export function serializeCoupon(
     generateDate: coupon.generateDate,
     expiredDate: coupon.expiredDate,
     isActive: coupon.isActive,
+    appliesTo: readCouponScope(coupon.appliesTo),
     isExpired: evalStatus.isExpired,
     isNotStarted: evalStatus.isNotStarted,
     isLimitReached: evalStatus.isLimitReached,
@@ -196,6 +200,7 @@ export class CouponsService {
         generateDate,
         expiredDate,
         isActive: input.isActive ?? true,
+        appliesTo: input.appliesTo ?? 'all',
       },
     });
 
@@ -240,6 +245,7 @@ export class CouponsService {
         generateDate: nextStart,
         expiredDate: nextExpiry,
         isActive: input.isActive ?? existing.isActive,
+        appliesTo: input.appliesTo ?? existing.appliesTo,
       },
     });
 
