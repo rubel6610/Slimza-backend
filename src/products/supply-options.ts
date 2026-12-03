@@ -25,6 +25,9 @@ export const supplyOptionSchema = z.object({
   /** Servings in this option (optional) → "£0.16 / serving" */
   servings: z.coerce.number().int().min(0).max(100_000).nullable().optional(),
   badge: z.string().trim().max(30).optional().default(''),
+  /** What one of these contains, shown to the customer: 2 + "packets", 5 + "g", 60 + "capsules". Empty = not shown. */
+  includedQty: z.coerce.number().positive().max(100_000).nullable().optional().default(null),
+  includedUnit: z.string().trim().max(30).optional().default(''),
   /** This package's own Subscribe & Save %. Empty (null) = the store-wide % from Dashboard → Subscriptions → Settings. */
   subscribeDiscountOverride: z.coerce.number().min(0).max(90).nullable().optional().default(null),
   /** Packed weight of one of these, in grams (international shipping is priced by weight). Empty = the default from Dashboard → Shipping. */
@@ -61,6 +64,20 @@ export type PurchaseType = 'once' | 'subscription';
 export function optionUnitPrice(option: SupplyOption, purchase: PurchaseType, subscribePercent = 0): number {
   if (purchase !== 'subscription' || !subscribePercent) return round2(option.price);
   return round2(option.price * (1 - subscribePercent / 100));
+}
+
+/** "2 packets" / "5 g" — what one of this option contains ('' when the admin left it empty). */
+export function includedText(option: Pick<SupplyOption, 'includedQty' | 'includedUnit'>): string {
+  const qty = option.includedQty;
+  const unit = (option.includedUnit ?? '').trim();
+  if (!qty || !unit) return '';
+  return `${Number.isInteger(qty) ? qty : qty.toFixed(2).replace(/0+$/, '')} ${unit}`;
+}
+
+/** "1 Month Supply · 2 packets" — the option name saved on orders, subscriptions and emails. */
+export function optionDisplayLabel(option: Pick<SupplyOption, 'label' | 'includedQty' | 'includedUnit'>): string {
+  const inc = includedText(option);
+  return inc ? `${option.label} · ${inc}` : option.label;
 }
 
 /** "Every 4 months" — shown on orders and emails. */

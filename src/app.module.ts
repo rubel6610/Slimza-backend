@@ -1,3 +1,4 @@
+import { AnalyticsModule } from './analytics/analytics.module.js';
 import {
   Module,
   type MiddlewareConsumer,
@@ -61,6 +62,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     WellnessHubModule,
     WalletModule,
     SubscriptionsModule,
+    AnalyticsModule,
     RedisModule,
     StorageModule,
   ],

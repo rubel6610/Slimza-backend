@@ -1,4 +1,4 @@
-import { BadRequestException } from '@nestjs/common';
+import { BadRequestException, ForbiddenException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { vi } from 'vitest';
 import { MailService } from '../mail/mail.service.js';
@@ -68,6 +68,35 @@ describe('UsersService', () => {
     const result = await service.getMe('u1');
     expect(result.email).toBe('alex@example.com');
     expect('passwordHash' in result).toBe(false);
+  });
+
+  describe('updateMe — admin email is fixed', () => {
+    const admin = {
+      id: 'a1', name: 'Shop Admin', firstName: 'Shop', lastName: 'Admin', email: 'admin@example.com',
+      passwordHash: 'h', phone: '', birthday: '', avatarUrl: '', role: 'ADMIN', isEmailVerified: true,
+      emailVerifiedAt: new Date(), deletionRequestedAt: null, createdAt: new Date(), updatedAt: new Date(),
+    };
+
+    it('refuses a new email for an admin and changes nothing', async () => {
+      mockPrisma.user.findUnique.mockResolvedValue(admin);
+      await expect(service.updateMe('a1', { email: 'other@example.com' })).rejects.toThrow(ForbiddenException);
+      expect(mockPrisma.user.update).not.toHaveBeenCalled();
+    });
+
+    it('lets an admin save other details (same email is fine)', async () => {
+      mockPrisma.user.findUnique.mockResolvedValue(admin);
+      mockPrisma.user.update.mockResolvedValue({ ...admin, phone: '0123', addresses: [] });
+      const result = await service.updateMe('a1', { email: 'admin@example.com', phone: '0123' });
+      expect(result.email).toBe('admin@example.com');
+      expect(mockPrisma.user.update.mock.calls[0][0].data.email).toBe('admin@example.com');
+    });
+
+    it('still lets a customer change their email', async () => {
+      mockPrisma.user.findUnique.mockResolvedValueOnce({ ...admin, role: 'CUSTOMER' }).mockResolvedValueOnce(null);
+      mockPrisma.user.update.mockResolvedValue({ ...admin, role: 'CUSTOMER', email: 'new@example.com', addresses: [] });
+      const result = await service.updateMe('a1', { email: 'new@example.com' });
+      expect(result.email).toBe('new@example.com');
+    });
   });
 
   it('rejects unsupported avatar mime types', async () => {

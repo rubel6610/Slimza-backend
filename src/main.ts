@@ -9,6 +9,7 @@ async function bootstrap() {
     instrument: ObserveInstrument,
   });
 
+  app.set('trust proxy',1)
   app.set('etag', false);
   app.use(cookieParser());
   app.useGlobalPipes(new StandardSchemaValidationPipe());
@@ -23,11 +24,11 @@ async function bootstrap() {
     res.setHeader('Expires', '0');
     next();
   });
-const allowedOrigins = [
-  process.env.CORS_ORIGIN || 'http://localhost:3000',
-  'https://slimza.vercel.app',
-  'https://arfanrubel3000.ilmifygroup.com',
-];
+// CORS_ORIGIN: comma-separated, e.g. "https://slimza.com,https://www.slimza.com"
+const allowedOrigins = (process.env.CORS_ORIGIN || 'http://localhost:3000')
+  .split(',')
+  .map((o) => o.trim().replace(/\/+$/, ''))
+  .filter(Boolean);
 
 
 app.enableCors({
@@ -38,8 +39,8 @@ app.enableCors({
 });
 
 
-  await app.listen(process.env.PORT ?? 4000, '0.0.0.0', () => {
-    console.log(`Server is running on port ${process.env.PORT ?? 4000}`);
+  await app.listen(process.env.PORT ?? 5173, '0.0.0.0', () => {
+    console.log(`Server is running on port ${process.env.PORT ?? 5173}`);
   });
 }
 await bootstrap();

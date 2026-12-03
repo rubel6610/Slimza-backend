@@ -1,0 +1,71 @@
+services:
+  mysql:
+    image: mysql:8.0
+    restart: unless-stopped
+    env_file: .env.production
+    volumes:
+      - mysql-data:/var/lib/mysql
+    command: ['--character-set-server=utf8mb4', '--collation-server=utf8mb4_unicode_ci']
+    healthcheck:
+      test: ['CMD', 'mysqladmin', 'ping', '-h', 'localhost']
+      interval: 10s
+      timeout: 30s
+      retries: 5
+      start_period: 40s
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    env_file: .env.production
+    command: ['sh', '-c', 'exec redis-server --requirepass "$$REDIS_PASSWORD" --appendonly no --maxmemory 64mb --maxmemory-policy allkeys-lru']
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ['CMD-SHELL', 'REDISCLI_AUTH=$$REDIS_PASSWORD redis-cli ping']
+      interval: 10s
+      timeout: 30s
+      retries: 5
+      
+  minio:
+    image: docker.io/pgsty/silo:RELEASE.2026-11-12T00-00-00Z
+    restart: unless-stopped
+    env_file:
+      - .env.production
+    command: server /data --console-address ":9001"
+    volumes:
+      - 'minio-data:/data'
+    healthcheck:
+      test: ['CMD', 'curl', '-f', 'http://localhost:9000/minio/health/live']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      
+  backend:
+    image: ghcr.io/rubel6610/slimza-backend:${TAG:-latest}
+    restart: unless-stopped
+    env_file:
+      - .env.production
+    ports:
+      - '127.0.0.1:5173:5173'
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+
+  frontend:
+    image: ghcr.io/rubel6610/slimza-frontend:${FRONTEND_TAG:-latest}
+    restart: unless-stopped
+    env_file:
+      - .env.frontend
+    ports:
+      - '127.0.0.1:3000:3000'
+    depends_on:
+      - backend
+
+volumes:
+  mysql-data:
+  redis-data:
+  minio-data:

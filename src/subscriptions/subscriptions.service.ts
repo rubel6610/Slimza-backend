@@ -5,7 +5,7 @@ import type { Prisma, Subscription } from '../generated/prisma/client.js';
 import { LoyaltyService } from '../loyalty/loyalty.service.js';
 import { MailService } from '../mail/mail.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
-import { addInterval, intervalText, type SupplyOption } from '../products/supply-options.js';
+import { addInterval, intervalText, optionDisplayLabel, type SupplyOption } from '../products/supply-options.js';
 import {
   commitmentText,
   parseSubscriptionSettingsForSave,
@@ -117,7 +117,7 @@ export class SubscriptionsService {
           productName: line.productName,
           productImage: line.productImage,
           optionId: line.option.id,
-          optionLabel: line.option.label,
+          optionLabel: optionDisplayLabel(line.option),
           interval: line.frequency.interval,
           intervalCount: line.frequency.intervalCount,
           quantity: line.quantity,
@@ -158,7 +158,7 @@ export class SubscriptionsService {
           // The first delivery was paid at checkout: the first renewal is one frequency away.
           trial_end: Math.floor(nextRenewalAt.getTime() / 1000),
           proration_behavior: 'none',
-          description: `${line.productName} — ${line.option.label} × ${line.quantity}, ${line.frequency.label.toLowerCase()} (order #${input.order.orderNumber})`,
+          description: `${line.productName} — ${optionDisplayLabel(line.option)} × ${line.quantity}, ${line.frequency.label.toLowerCase()} (order #${input.order.orderNumber})`,
           metadata: { subscriptionId: row.id, userId: input.userId, firstOrder: input.order.orderNumber },
         });
         created.push(await this.prisma.subscription.update({ where: { id: row.id }, data: { stripeSubscriptionId: sub.id } }));
@@ -168,7 +168,7 @@ export class SubscriptionsService {
             to: input.order.customerEmail,
             name: input.order.customerName,
             productName: line.productName,
-            optionLabel: line.option.label,
+            optionLabel: optionDisplayLabel(line.option),
             frequency: line.frequency.label.toLowerCase(),
             renewalAmount,
             nextRenewalAt,

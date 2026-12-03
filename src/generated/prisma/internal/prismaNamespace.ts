@@ -1797,6 +1797,8 @@ export const OrderScalarFieldEnum = {
   promoCode: 'promoCode',
   total: 'total',
   currency: 'currency',
+  displayCurrency: 'displayCurrency',
+  displayRate: 'displayRate',
   status: 'status',
   paymentStatus: 'paymentStatus',
   paymentMode: 'paymentMode',
@@ -1882,6 +1884,9 @@ export const ProductScalarFieldEnum = {
   packsPerMonth: 'packsPerMonth',
   supplyOptions: 'supplyOptions',
   subscriptionEnabled: 'subscriptionEnabled',
+  isSachet: 'isSachet',
+  maxPerPack: 'maxPerPack',
+  infoTabs: 'infoTabs',
   stripeProductId: 'stripeProductId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
@@ -1900,6 +1905,7 @@ export const CouponScalarFieldEnum = {
   generateDate: 'generateDate',
   expiredDate: 'expiredDate',
   isActive: 'isActive',
+  appliesTo: 'appliesTo',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
   archivedAt: 'archivedAt'
@@ -2186,6 +2192,7 @@ export const OrderOrderByRelevanceFieldEnum = {
   stripeInvoiceId: 'stripeInvoiceId',
   promoCode: 'promoCode',
   currency: 'currency',
+  displayCurrency: 'displayCurrency',
   paymentMode: 'paymentMode',
   paymentLabel: 'paymentLabel',
   paymentIntentId: 'paymentIntentId',
@@ -2245,7 +2252,8 @@ export const CouponOrderByRelevanceFieldEnum = {
   id: 'id',
   code: 'code',
   generateDate: 'generateDate',
-  expiredDate: 'expiredDate'
+  expiredDate: 'expiredDate',
+  appliesTo: 'appliesTo'
 } as const
 
 export type CouponOrderByRelevanceFieldEnum = (typeof CouponOrderByRelevanceFieldEnum)[keyof typeof CouponOrderByRelevanceFieldEnum]

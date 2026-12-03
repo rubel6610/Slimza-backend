@@ -6,6 +6,7 @@ import {
   HeadBucketCommand,
   CreateBucketCommand,
   PutBucketPolicyCommand,
+  GetObjectCommand,
 } from '@aws-sdk/client-s3';
 import { ConfigService } from '@nestjs/config';
 import { extname } from 'path';
@@ -17,6 +18,9 @@ export interface UploadedStorageFile {
   originalname: string;
   size?: number;
 }
+
+/** Where this API serves stored files (FilesController). Saved in the database as-is. */
+export const FILES_PATH = '/Api/files';
 
 @Injectable()
 export class StorageService implements OnModuleInit {
@@ -38,11 +42,15 @@ export class StorageService implements OnModuleInit {
     const region = this.configService.getOrThrow('S3_REGION');
     const accessKeyId = this.configService.getOrThrow('S3_ACCESS_KEY');
     const secretAccessKey = this.configService.getOrThrow('S3_SECRET_KEY');
-    this.publicBaseUrl = customPublicUrl
-      ? customPublicUrl.endsWith('/')
-        ? customPublicUrl.slice(0, -1)
-        : customPublicUrl
-      : `${cleanEndpoint}/${this.bucket}`;
+    // Files are served by this API at /Api/files/<key> (FilesController) — a path, not a full URL, so
+    // they work from any device and domain (MinIO itself stays private). Only a real public
+    // S3_PUBLIC_URL (a CDN / public bucket, not localhost) is used as-is.
+    const isLocal = (url: string) => /^https?:\/\/(localhost|127\.0\.0\.1|0\.0\.0\.0|minio)(:\d+)?(\/|$)/i.test(url);
+    void cleanEndpoint;
+    this.publicBaseUrl =
+      customPublicUrl && !isLocal(customPublicUrl)
+        ? customPublicUrl.replace(/\/+$/, '')
+        : FILES_PATH;
 
     this.s3 = new S3Client({
       endpoint,
@@ -137,8 +145,20 @@ export class StorageService implements OnModuleInit {
 
     return {
       key,
-      url: `${this.publicBaseUrl}/${key}`,
+      url: this.publicUrl(key),
     };
+  }
+
+  /** Reads a file (for FilesController). null when it doesn't exist. */
+  async getObject(key: string) {
+    try {
+      const res = await this.s3.send(new GetObjectCommand({ Bucket: this.bucket, Key: key }));
+      return res;
+    } catch (err) {
+      const name = (err as { name?: string }).name;
+      if (name === 'NoSuchKey' || name === 'NotFound') return null;
+      throw err;
+    }
   }
   /**
    * Upload under a key you choose ("cms/1795-banner.png"). Used by CMS and product uploads
@@ -164,11 +184,15 @@ export class StorageService implements OnModuleInit {
     return `${this.publicBaseUrl}/${key.split('/').filter(Boolean).join('/')}`;
   }
 
-  /** Object key for one of our file URLs (MinIO URL or legacy /uploads/<folder>/<file>), else null. */
+  /** Object key for one of our file URLs (/Api/files/<key>, an old MinIO URL, or legacy /uploads/<folder>/<file>), else null. */
   keyFromUrl(url: string): string | null {
     const clean = url.split('?')[0].split('#')[0];
     if (clean.startsWith(`${this.publicBaseUrl}/`))
       return clean.slice(this.publicBaseUrl.length + 1) || null;
+    const served = /^(?:https?:\/\/[^/]+)?\/Api\/files\/(.+)$/.exec(clean);
+    if (served) return served[1];
+    const oldMinio = new RegExp(`^https?://[^/]+/${this.bucket}/(.+)$`).exec(clean);
+    if (oldMinio) return oldMinio[1];
     const legacy = /^(?:https?:\/\/[^/]+)?\/uploads\/([a-z]+\/[^/\\]+)$/.exec(
       clean,
     );

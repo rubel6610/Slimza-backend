@@ -38,6 +38,7 @@ export type OrderAvgAggregateOutputType = {
   pointsDiscount: number | null
   pointsEarned: number | null
   total: number | null
+  displayRate: number | null
 }
 
 export type OrderSumAggregateOutputType = {
@@ -52,6 +53,7 @@ export type OrderSumAggregateOutputType = {
   pointsDiscount: number | null
   pointsEarned: number | null
   total: number | null
+  displayRate: number | null
 }
 
 export type OrderMinAggregateOutputType = {
@@ -82,6 +84,8 @@ export type OrderMinAggregateOutputType = {
   promoCode: string | null
   total: number | null
   currency: string | null
+  displayCurrency: string | null
+  displayRate: number | null
   status: $Enums.OrderStatus | null
   paymentStatus: $Enums.PaymentStatus | null
   paymentMode: string | null
@@ -121,6 +125,8 @@ export type OrderMaxAggregateOutputType = {
   promoCode: string | null
   total: number | null
   currency: string | null
+  displayCurrency: string | null
+  displayRate: number | null
   status: $Enums.OrderStatus | null
   paymentStatus: $Enums.PaymentStatus | null
   paymentMode: string | null
@@ -161,6 +167,8 @@ export type OrderCountAggregateOutputType = {
   promoCode: number
   total: number
   currency: number
+  displayCurrency: number
+  displayRate: number
   status: number
   paymentStatus: number
   paymentMode: number
@@ -187,6 +195,7 @@ export type OrderAvgAggregateInputType = {
   pointsDiscount?: true
   pointsEarned?: true
   total?: true
+  displayRate?: true
 }
 
 export type OrderSumAggregateInputType = {
@@ -201,6 +210,7 @@ export type OrderSumAggregateInputType = {
   pointsDiscount?: true
   pointsEarned?: true
   total?: true
+  displayRate?: true
 }
 
 export type OrderMinAggregateInputType = {
@@ -231,6 +241,8 @@ export type OrderMinAggregateInputType = {
   promoCode?: true
   total?: true
   currency?: true
+  displayCurrency?: true
+  displayRate?: true
   status?: true
   paymentStatus?: true
   paymentMode?: true
@@ -270,6 +282,8 @@ export type OrderMaxAggregateInputType = {
   promoCode?: true
   total?: true
   currency?: true
+  displayCurrency?: true
+  displayRate?: true
   status?: true
   paymentStatus?: true
   paymentMode?: true
@@ -310,6 +324,8 @@ export type OrderCountAggregateInputType = {
   promoCode?: true
   total?: true
   currency?: true
+  displayCurrency?: true
+  displayRate?: true
   status?: true
   paymentStatus?: true
   paymentMode?: true
@@ -438,6 +454,8 @@ export type OrderGroupByOutputType = {
   promoCode: string | null
   total: number
   currency: string
+  displayCurrency: string
+  displayRate: number
   status: $Enums.OrderStatus
   paymentStatus: $Enums.PaymentStatus
   paymentMode: string
@@ -502,6 +520,8 @@ export type OrderWhereInput = {
   promoCode?: Prisma.StringNullableFilter<"Order"> | string | null
   total?: Prisma.FloatFilter<"Order"> | number
   currency?: Prisma.StringFilter<"Order"> | string
+  displayCurrency?: Prisma.StringFilter<"Order"> | string
+  displayRate?: Prisma.FloatFilter<"Order"> | number
   status?: Prisma.EnumOrderStatusFilter<"Order"> | $Enums.OrderStatus
   paymentStatus?: Prisma.EnumPaymentStatusFilter<"Order"> | $Enums.PaymentStatus
   paymentMode?: Prisma.StringFilter<"Order"> | string
@@ -546,6 +566,8 @@ export type OrderOrderByWithRelationInput = {
   promoCode?: Prisma.SortOrderInput | Prisma.SortOrder
   total?: Prisma.SortOrder
   currency?: Prisma.SortOrder
+  displayCurrency?: Prisma.SortOrder
+  displayRate?: Prisma.SortOrder
   status?: Prisma.SortOrder
   paymentStatus?: Prisma.SortOrder
   paymentMode?: Prisma.SortOrder
@@ -595,6 +617,8 @@ export type OrderWhereUniqueInput = Prisma.AtLeast<{
   promoCode?: Prisma.StringNullableFilter<"Order"> | string | null
   total?: Prisma.FloatFilter<"Order"> | number
   currency?: Prisma.StringFilter<"Order"> | string
+  displayCurrency?: Prisma.StringFilter<"Order"> | string
+  displayRate?: Prisma.FloatFilter<"Order"> | number
   status?: Prisma.EnumOrderStatusFilter<"Order"> | $Enums.OrderStatus
   paymentStatus?: Prisma.EnumPaymentStatusFilter<"Order"> | $Enums.PaymentStatus
   paymentMode?: Prisma.StringFilter<"Order"> | string
@@ -638,6 +662,8 @@ export type OrderOrderByWithAggregationInput = {
   promoCode?: Prisma.SortOrderInput | Prisma.SortOrder
   total?: Prisma.SortOrder
   currency?: Prisma.SortOrder
+  displayCurrency?: Prisma.SortOrder
+  displayRate?: Prisma.SortOrder
   status?: Prisma.SortOrder
   paymentStatus?: Prisma.SortOrder
   paymentMode?: Prisma.SortOrder
@@ -687,6 +713,8 @@ export type OrderScalarWhereWithAggregatesInput = {
   promoCode?: Prisma.StringNullableWithAggregatesFilter<"Order"> | string | null
   total?: Prisma.FloatWithAggregatesFilter<"Order"> | number
   currency?: Prisma.StringWithAggregatesFilter<"Order"> | string
+  displayCurrency?: Prisma.StringWithAggregatesFilter<"Order"> | string
+  displayRate?: Prisma.FloatWithAggregatesFilter<"Order"> | number
   status?: Prisma.EnumOrderStatusWithAggregatesFilter<"Order"> | $Enums.OrderStatus
   paymentStatus?: Prisma.EnumPaymentStatusWithAggregatesFilter<"Order"> | $Enums.PaymentStatus
   paymentMode?: Prisma.StringWithAggregatesFilter<"Order"> | string
@@ -727,6 +755,8 @@ export type OrderCreateInput = {
   promoCode?: string | null
   total: number
   currency?: string
+  displayCurrency?: string
+  displayRate?: number
   status?: $Enums.OrderStatus
   paymentStatus?: $Enums.PaymentStatus
   paymentMode?: string
@@ -771,6 +801,8 @@ export type OrderUncheckedCreateInput = {
   promoCode?: string | null
   total: number
   currency?: string
+  displayCurrency?: string
+  displayRate?: number
   status?: $Enums.OrderStatus
   paymentStatus?: $Enums.PaymentStatus
   paymentMode?: string
@@ -813,6 +845,8 @@ export type OrderUpdateInput = {
   promoCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   total?: Prisma.FloatFieldUpdateOperationsInput | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  displayCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  displayRate?: Prisma.FloatFieldUpdateOperationsInput | number
   status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
   paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
   paymentMode?: Prisma.StringFieldUpdateOperationsInput | string
@@ -857,6 +891,8 @@ export type OrderUncheckedUpdateInput = {
   promoCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   total?: Prisma.FloatFieldUpdateOperationsInput | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  displayCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  displayRate?: Prisma.FloatFieldUpdateOperationsInput | number
   status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
   paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
   paymentMode?: Prisma.StringFieldUpdateOperationsInput | string
@@ -900,6 +936,8 @@ export type OrderCreateManyInput = {
   promoCode?: string | null
   total: number
   currency?: string
+  displayCurrency?: string
+  displayRate?: number
   status?: $Enums.OrderStatus
   paymentStatus?: $Enums.PaymentStatus
   paymentMode?: string
@@ -940,6 +978,8 @@ export type OrderUpdateManyMutationInput = {
   promoCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   total?: Prisma.FloatFieldUpdateOperationsInput | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  displayCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  displayRate?: Prisma.FloatFieldUpdateOperationsInput | number
   status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
   paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
   paymentMode?: Prisma.StringFieldUpdateOperationsInput | string
@@ -981,6 +1021,8 @@ export type OrderUncheckedUpdateManyInput = {
   promoCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   total?: Prisma.FloatFieldUpdateOperationsInput | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  displayCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  displayRate?: Prisma.FloatFieldUpdateOperationsInput | number
   status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
   paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
   paymentMode?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1038,6 +1080,8 @@ export type OrderCountOrderByAggregateInput = {
   promoCode?: Prisma.SortOrder
   total?: Prisma.SortOrder
   currency?: Prisma.SortOrder
+  displayCurrency?: Prisma.SortOrder
+  displayRate?: Prisma.SortOrder
   status?: Prisma.SortOrder
   paymentStatus?: Prisma.SortOrder
   paymentMode?: Prisma.SortOrder
@@ -1062,6 +1106,7 @@ export type OrderAvgOrderByAggregateInput = {
   pointsDiscount?: Prisma.SortOrder
   pointsEarned?: Prisma.SortOrder
   total?: Prisma.SortOrder
+  displayRate?: Prisma.SortOrder
 }
 
 export type OrderMaxOrderByAggregateInput = {
@@ -1092,6 +1137,8 @@ export type OrderMaxOrderByAggregateInput = {
   promoCode?: Prisma.SortOrder
   total?: Prisma.SortOrder
   currency?: Prisma.SortOrder
+  displayCurrency?: Prisma.SortOrder
+  displayRate?: Prisma.SortOrder
   status?: Prisma.SortOrder
   paymentStatus?: Prisma.SortOrder
   paymentMode?: Prisma.SortOrder
@@ -1131,6 +1178,8 @@ export type OrderMinOrderByAggregateInput = {
   promoCode?: Prisma.SortOrder
   total?: Prisma.SortOrder
   currency?: Prisma.SortOrder
+  displayCurrency?: Prisma.SortOrder
+  displayRate?: Prisma.SortOrder
   status?: Prisma.SortOrder
   paymentStatus?: Prisma.SortOrder
   paymentMode?: Prisma.SortOrder
@@ -1154,6 +1203,7 @@ export type OrderSumOrderByAggregateInput = {
   pointsDiscount?: Prisma.SortOrder
   pointsEarned?: Prisma.SortOrder
   total?: Prisma.SortOrder
+  displayRate?: Prisma.SortOrder
 }
 
 export type OrderScalarRelationFilter = {
@@ -1283,6 +1333,8 @@ export type OrderCreateWithoutUserInput = {
   promoCode?: string | null
   total: number
   currency?: string
+  displayCurrency?: string
+  displayRate?: number
   status?: $Enums.OrderStatus
   paymentStatus?: $Enums.PaymentStatus
   paymentMode?: string
@@ -1325,6 +1377,8 @@ export type OrderUncheckedCreateWithoutUserInput = {
   promoCode?: string | null
   total: number
   currency?: string
+  displayCurrency?: string
+  displayRate?: number
   status?: $Enums.OrderStatus
   paymentStatus?: $Enums.PaymentStatus
   paymentMode?: string
@@ -1397,6 +1451,8 @@ export type OrderScalarWhereInput = {
   promoCode?: Prisma.StringNullableFilter<"Order"> | string | null
   total?: Prisma.FloatFilter<"Order"> | number
   currency?: Prisma.StringFilter<"Order"> | string
+  displayCurrency?: Prisma.StringFilter<"Order"> | string
+  displayRate?: Prisma.FloatFilter<"Order"> | number
   status?: Prisma.EnumOrderStatusFilter<"Order"> | $Enums.OrderStatus
   paymentStatus?: Prisma.EnumPaymentStatusFilter<"Order"> | $Enums.PaymentStatus
   paymentMode?: Prisma.StringFilter<"Order"> | string
@@ -1437,6 +1493,8 @@ export type OrderCreateWithoutRefundRequestInput = {
   promoCode?: string | null
   total: number
   currency?: string
+  displayCurrency?: string
+  displayRate?: number
   status?: $Enums.OrderStatus
   paymentStatus?: $Enums.PaymentStatus
   paymentMode?: string
@@ -1480,6 +1538,8 @@ export type OrderUncheckedCreateWithoutRefundRequestInput = {
   promoCode?: string | null
   total: number
   currency?: string
+  displayCurrency?: string
+  displayRate?: number
   status?: $Enums.OrderStatus
   paymentStatus?: $Enums.PaymentStatus
   paymentMode?: string
@@ -1537,6 +1597,8 @@ export type OrderUpdateWithoutRefundRequestInput = {
   promoCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   total?: Prisma.FloatFieldUpdateOperationsInput | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  displayCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  displayRate?: Prisma.FloatFieldUpdateOperationsInput | number
   status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
   paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
   paymentMode?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1580,6 +1642,8 @@ export type OrderUncheckedUpdateWithoutRefundRequestInput = {
   promoCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   total?: Prisma.FloatFieldUpdateOperationsInput | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  displayCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  displayRate?: Prisma.FloatFieldUpdateOperationsInput | number
   status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
   paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
   paymentMode?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1621,6 +1685,8 @@ export type OrderCreateWithoutItemsInput = {
   promoCode?: string | null
   total: number
   currency?: string
+  displayCurrency?: string
+  displayRate?: number
   status?: $Enums.OrderStatus
   paymentStatus?: $Enums.PaymentStatus
   paymentMode?: string
@@ -1664,6 +1730,8 @@ export type OrderUncheckedCreateWithoutItemsInput = {
   promoCode?: string | null
   total: number
   currency?: string
+  displayCurrency?: string
+  displayRate?: number
   status?: $Enums.OrderStatus
   paymentStatus?: $Enums.PaymentStatus
   paymentMode?: string
@@ -1721,6 +1789,8 @@ export type OrderUpdateWithoutItemsInput = {
   promoCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   total?: Prisma.FloatFieldUpdateOperationsInput | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  displayCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  displayRate?: Prisma.FloatFieldUpdateOperationsInput | number
   status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
   paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
   paymentMode?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1764,6 +1834,8 @@ export type OrderUncheckedUpdateWithoutItemsInput = {
   promoCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   total?: Prisma.FloatFieldUpdateOperationsInput | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  displayCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  displayRate?: Prisma.FloatFieldUpdateOperationsInput | number
   status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
   paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
   paymentMode?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1805,6 +1877,8 @@ export type OrderCreateManyUserInput = {
   promoCode?: string | null
   total: number
   currency?: string
+  displayCurrency?: string
+  displayRate?: number
   status?: $Enums.OrderStatus
   paymentStatus?: $Enums.PaymentStatus
   paymentMode?: string
@@ -1845,6 +1919,8 @@ export type OrderUpdateWithoutUserInput = {
   promoCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   total?: Prisma.FloatFieldUpdateOperationsInput | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  displayCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  displayRate?: Prisma.FloatFieldUpdateOperationsInput | number
   status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
   paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
   paymentMode?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1887,6 +1963,8 @@ export type OrderUncheckedUpdateWithoutUserInput = {
   promoCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   total?: Prisma.FloatFieldUpdateOperationsInput | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  displayCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  displayRate?: Prisma.FloatFieldUpdateOperationsInput | number
   status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
   paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
   paymentMode?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1929,6 +2007,8 @@ export type OrderUncheckedUpdateManyWithoutUserInput = {
   promoCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   total?: Prisma.FloatFieldUpdateOperationsInput | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  displayCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  displayRate?: Prisma.FloatFieldUpdateOperationsInput | number
   status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
   paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
   paymentMode?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2001,6 +2081,8 @@ export type OrderSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   promoCode?: boolean
   total?: boolean
   currency?: boolean
+  displayCurrency?: boolean
+  displayRate?: boolean
   status?: boolean
   paymentStatus?: boolean
   paymentMode?: boolean
@@ -2048,6 +2130,8 @@ export type OrderSelectScalar = {
   promoCode?: boolean
   total?: boolean
   currency?: boolean
+  displayCurrency?: boolean
+  displayRate?: boolean
   status?: boolean
   paymentStatus?: boolean
   paymentMode?: boolean
@@ -2060,7 +2144,7 @@ export type OrderSelectScalar = {
   archivedAt?: boolean
 }
 
-export type OrderOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "orderNumber" | "userId" | "customerEmail" | "customerName" | "customerPhone" | "shippingAddress" | "shippingMethod" | "shippingLabel" | "trackingCarrier" | "trackingNumber" | "trackingUrl" | "shippedAt" | "shippingFee" | "tax" | "subscriptionId" | "subscriptionSequence" | "stripeInvoiceId" | "subtotal" | "discount" | "bundleSavings" | "bundleReward" | "pointsRedeemed" | "pointsDiscount" | "pointsEarned" | "promoCode" | "total" | "currency" | "status" | "paymentStatus" | "paymentMode" | "paymentLabel" | "paymentIntentId" | "stripeChargeId" | "metadata" | "createdAt" | "updatedAt" | "archivedAt", ExtArgs["result"]["order"]>
+export type OrderOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "orderNumber" | "userId" | "customerEmail" | "customerName" | "customerPhone" | "shippingAddress" | "shippingMethod" | "shippingLabel" | "trackingCarrier" | "trackingNumber" | "trackingUrl" | "shippedAt" | "shippingFee" | "tax" | "subscriptionId" | "subscriptionSequence" | "stripeInvoiceId" | "subtotal" | "discount" | "bundleSavings" | "bundleReward" | "pointsRedeemed" | "pointsDiscount" | "pointsEarned" | "promoCode" | "total" | "currency" | "displayCurrency" | "displayRate" | "status" | "paymentStatus" | "paymentMode" | "paymentLabel" | "paymentIntentId" | "stripeChargeId" | "metadata" | "createdAt" | "updatedAt" | "archivedAt", ExtArgs["result"]["order"]>
 export type OrderInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.Order$userArgs<ExtArgs>
   items?: boolean | Prisma.Order$itemsArgs<ExtArgs>
@@ -2128,6 +2212,15 @@ export type $OrderPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     promoCode: string | null
     total: number
     currency: string
+    /**
+     * Currency the customer was viewing prices in (header switcher) when they ordered. Payment is
+     * always in GBP (`total`); this is for Earnings → income by currency.
+     */
+    displayCurrency: string
+    /**
+     * 1 GBP = displayRate of displayCurrency at the time of the order (Dashboard → Currencies).
+     */
+    displayRate: number
     status: $Enums.OrderStatus
     paymentStatus: $Enums.PaymentStatus
     paymentMode: string
@@ -2544,6 +2637,8 @@ export interface OrderFieldRefs {
   readonly promoCode: Prisma.FieldRef<"Order", 'String'>
   readonly total: Prisma.FieldRef<"Order", 'Float'>
   readonly currency: Prisma.FieldRef<"Order", 'String'>
+  readonly displayCurrency: Prisma.FieldRef<"Order", 'String'>
+  readonly displayRate: Prisma.FieldRef<"Order", 'Float'>
   readonly status: Prisma.FieldRef<"Order", 'OrderStatus'>
   readonly paymentStatus: Prisma.FieldRef<"Order", 'PaymentStatus'>
   readonly paymentMode: Prisma.FieldRef<"Order", 'String'>

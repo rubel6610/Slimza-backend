@@ -24,6 +24,9 @@ import {
   UserRole,
 } from '../generated/prisma/enums.js';
 import { evaluateCouponStatus } from '../coupons/coupons.service.js';
+import { DISCOVERY_PACK_CMS_KEY, packLabel, readSachetPacks } from '../discovery-pack/discovery-pack-config.js';
+import { COUPON_SCOPE_LABEL, couponBase as couponBaseFor, readCouponScope, type CouponScope } from '../coupons/coupon-scope.js';
+import { CURRENCY_CMS_KEY, displayCurrencyFor } from '../currency/currency-config.js';
 import { ACCOUNT_ACCESS_SELECT, assertAccountUsable } from '../users/account-access.js';
 import { LoyaltyService } from '../loyalty/loyalty.service.js';
 import { MailService } from '../mail/mail.service.js';
@@ -38,7 +41,7 @@ import {
   SUBSCRIPTION_SETTINGS_KEY,
   type SubscriptionSettings,
 } from '../subscriptions/subscription-settings.js';
-import { fallbackOption, intervalLabel, intervalText, optionUnitPrice, readSupplyOptions, type SupplyOption } from '../products/supply-options.js';
+import { fallbackOption, intervalLabel, optionDisplayLabel, intervalText, optionUnitPrice, readSupplyOptions, type SupplyOption } from '../products/supply-options.js';
 import { WalletService } from '../wallet/wallet.service.js';
 import { SubscriptionsService } from '../subscriptions/subscriptions.service.js';
 import type {
@@ -215,6 +218,10 @@ export class CheckoutService {
         if (!dbProduct) {
           throw new BadRequestException('A product in your basket is no longer available. Please remove it and try again.');
         }
+        // Sachets are only sold in Discovery Packs (a bundle line with a packId), never one by one.
+        if (dbProduct.isSachet) {
+          throw new BadRequestException(`"${dbProduct.name}" is sold in Discovery Packs only. Please remove it and build a pack instead.`);
+        }
         // Archived products are hidden from the shop and cannot be bought,
         // even if a stale basket still references them.
         if (dbProduct?.archivedAt) {
@@ -232,7 +239,7 @@ export class CheckoutService {
           const productOptions = readSupplyOptions(dbProduct.supplyOptions);
           // No option named (quick add, "Buy again"…) → the product's first option.
           option = line.optionId ? (productOptions.find((o) => o.id === line.optionId) ?? null) : fallbackOption(productOptions);
-          canSubscribe = dbProduct.subscriptionEnabled;
+          canSubscribe = dbProduct.subscriptionEnabled && !dbProduct.isSachet;
           if (line.optionId && !option) {
             throw new BadRequestException(`That supply option for "${dbProduct.name}" is no longer available. Please choose it again.`);
           }
@@ -267,7 +274,7 @@ export class CheckoutService {
           productId: line.productId,
           productName: name,
           productImage: image,
-          sizeLabel: option.label,
+          sizeLabel: optionDisplayLabel(option),
           planLabel: frequency ? `Subscribe & Save · ${frequency.label}` : 'One-time purchase',
           quantity: line.qty,
           unitPrice,
@@ -325,10 +332,10 @@ export class CheckoutService {
     weightGrams += bundlePricing.weightGrams;
     lineItems.push(...bundlePricing.lineItems);
     tax += bundlePricing.tax;
-    const { config: bundleConfig, bundleSpend, bundleSavings } = bundlePricing;
+    const { config: bundleConfig, bundleSpend, bundleSavings, packSpend } = bundlePricing;
 
-    // Bundle totals are already after the tier discount.
-    const subtotal = round2(rawLinesSubtotal + bundleSpend);
+    // Bundle totals are already after the tier discount; Discovery Packs are their fixed price.
+    const subtotal = round2(rawLinesSubtotal + bundleSpend + packSpend);
 
     const normalizedPromo = input.promoCode
       ? input.promoCode.trim().toUpperCase()
@@ -336,6 +343,7 @@ export class CheckoutService {
 
     let promoRate = 0;
     let appliedPromoCode: string | null = null;
+    let couponScope: CouponScope = 'all';
 
     if (normalizedPromo) {
       const coupon = await this.prisma.coupon.findUnique({
@@ -357,23 +365,25 @@ export class CheckoutService {
         } else {
           promoRate = Math.min(1, Math.max(0, coupon.discountPercent / 100));
           appliedPromoCode = coupon.code;
+          couponScope = readCouponScope(coupon.appliesTo);
         }
       }
     }
 
-    // "Allow coupons on bundles" off → the coupon only reduces the non-bundle items,
-    // and a basket of only bundles can't use a coupon at all (refused at the payment step).
-    const bundlesOnly = bundleSpend > 0 && lineItems.every((l) => l.isBundle);
-    if (appliedPromoCode && !bundleConfig.discounts.allowCoupons && bundlesOnly) {
-      if (options?.strictPromo) throw new BadRequestException("Coupon codes can't be used on bundles.");
+    // Each coupon says what it reduces (Dashboard → Coupon code → "Applies to"): everything, shop products,
+    // bundles or Discovery Packs. Nothing of that kind in the basket → the code can't be used.
+    const couponBase = couponBaseFor(couponScope, { products: rawLinesSubtotal, bundles: bundleSpend, sachets: packSpend });
+    if (appliedPromoCode && couponBase <= 0) {
+      if (options?.strictPromo) throw new BadRequestException(`This code only works on ${COUPON_SCOPE_LABEL[couponScope]}.`);
       promoRate = 0;
       appliedPromoCode = null;
     }
-    const couponBase = bundleConfig.discounts.allowCoupons ? subtotal : round2(rawLinesSubtotal);
     const discount = round2(couponBase * promoRate);
     // Subscribe & Save renewals keep the price of this order: the coupon stays on every delivery
     // (e.g. £49.98 → 50% code = £24.99 first order → 15% Subscribe & Save = £21.24 every renewal).
-    for (const sub of subscriptionLines) sub.renewalUnitPrice = round2(sub.renewalUnitPrice * (1 - promoRate));
+    // (Only when the coupon covers shop products — subscriptions are always shop products.)
+    const renewalRate = couponScope === 'all' || couponScope === 'products' ? promoRate : 0;
+    for (const sub of subscriptionLines) sub.renewalUnitPrice = round2(sub.renewalUnitPrice * (1 - renewalRate));
 
     const { spendReward } = bundleConfig;
     const bundleReward =
@@ -469,9 +479,11 @@ export class CheckoutService {
    * (min/max items, per-category limit, allowed categories) or checkout fails
    * with 400 and a message the customer can act on.
    */
-  private async priceBundles(bundles: CartBundleInput[], allowUnavailable = false, defaultWeight = 0): Promise<{
+  private async priceBundles(allBundles: CartBundleInput[], allowUnavailable = false, defaultWeight = 0): Promise<{
     config: BundleConfig;
     bundleSpend: number;
+    /** Discovery Packs (bundle lines with a packId), at their fixed price */
+    packSpend: number;
     bundleSavings: number;
     lineItems: CalculatedPricing['lineItems'];
     /** Tax on the bundled products' full prices */
@@ -480,8 +492,13 @@ export class CheckoutService {
     weightGrams: number;
   }> {
     const config = await this.loadBundleConfig();
-    const active = bundles.filter((b) => b.qty > 0 && Array.isArray(b.items) && b.items.length > 0);
-    if (active.length === 0) return { config, bundleSpend: 0, bundleSavings: 0, lineItems: [], tax: 0, weightGrams: 0 };
+    const filled = allBundles.filter((b) => b.qty > 0 && Array.isArray(b.items) && b.items.length > 0);
+    // Discovery Packs travel as bundle lines with a packId; they have their own rules and fixed price.
+    const packs = await this.pricePacks(filled.filter((b) => b.packId), allowUnavailable, defaultWeight);
+    const active = filled.filter((b) => !b.packId);
+    if (active.length === 0) {
+      return { config, bundleSpend: 0, packSpend: packs.spend, bundleSavings: 0, lineItems: packs.lineItems, tax: packs.tax, weightGrams: packs.weightGrams };
+    }
 
     if (!config.enabled) {
       throw new BadRequestException(
@@ -505,7 +522,7 @@ export class CheckoutService {
     for (const b of active) {
       const lines: BundleLine[] = b.items.map((item) => {
         const p = byId.get(item.productId);
-        if (!p || p.archivedAt || p.publishStatus !== 'published') {
+        if (!p || p.archivedAt || p.publishStatus !== 'published' || p.isSachet) {
           throw new BadRequestException(
             `${p ? `"${p.name}"` : 'A product in your bundle'} is no longer available. Please rebuild your bundle.`,
           );
@@ -560,7 +577,91 @@ export class CheckoutService {
       });
     }
 
-    return { config, bundleSpend: round2(bundleSpend), bundleSavings: round2(bundleSavings), lineItems, tax: round2(bundleTax), weightGrams: bundleWeight };
+    return {
+      config,
+      bundleSpend: round2(bundleSpend),
+      packSpend: packs.spend,
+      bundleSavings: round2(bundleSavings),
+      lineItems: [...lineItems, ...packs.lineItems],
+      tax: round2(bundleTax + packs.tax),
+      weightGrams: bundleWeight + packs.weightGrams,
+    };
+  }
+
+  /**
+   * Discovery Packs: a pack from Dashboard → Discovery Pack ("10 sachets – £9.99") filled with exactly
+   * `size` sachets, any mix. Priced at the pack's price, never the browser's numbers.
+   */
+  private async pricePacks(packLines: CartBundleInput[], allowUnavailable: boolean, defaultWeight: number) {
+    const empty = { spend: 0, lineItems: [] as CalculatedPricing['lineItems'], tax: 0, weightGrams: 0 };
+    if (packLines.length === 0) return empty;
+    const record = this.prisma.cmsSection?.findUnique ? await this.prisma.cmsSection.findUnique({ where: { key: DISCOVERY_PACK_CMS_KEY } }) : null;
+    const config = readSachetPacks(record?.data);
+    if (!config.enabled && !allowUnavailable) {
+      throw new BadRequestException('Discovery Packs are not available right now. Please remove the pack from your basket.');
+    }
+    const ids = [...new Set(packLines.flatMap((b) => b.items.map((i) => i.productId)))];
+    const products = this.prisma.product?.findMany ? await this.prisma.product.findMany({ where: { id: { in: ids } } }) : [];
+    const byId = new Map(products.map((p) => [p.id, p]));
+
+    let spend = 0;
+    let tax = 0;
+    let weightGrams = 0;
+    const lineItems: CalculatedPricing['lineItems'] = [];
+    for (const b of packLines) {
+      const pack = config.packs.find((p) => p.id === b.packId);
+      if (!pack) throw new BadRequestException('That Discovery Pack is no longer available. Please build your pack again.');
+      const count = b.items.reduce((n, i) => n + (i.qty ?? 1), 0);
+      if (count !== pack.size) {
+        throw new BadRequestException(`A ${packLabel(pack)} pack needs exactly ${pack.size} sachets (it has ${count}).`);
+      }
+      // The same sachet may be split over several lines — count it once.
+      const perSachet = new Map<string, number>();
+      for (const item of b.items) perSachet.set(item.productId, (perSachet.get(item.productId) ?? 0) + (item.qty ?? 1));
+      const items = b.items.map((item) => {
+        const p = byId.get(item.productId);
+        if (!p || !p.isSachet || p.archivedAt || p.publishStatus !== 'published') {
+          throw new BadRequestException(`${p ? `"${p.name}"` : 'A sachet in your pack'} is no longer available. Please build your pack again.`);
+        }
+        // Dashboard → Discovery Pack → sachet → "How many in one pack".
+        if (p.maxPerPack && (perSachet.get(p.id) ?? 0) > p.maxPerPack) {
+          throw new BadRequestException(
+            p.maxPerPack === 1 ? `"${p.name}" can only be in a pack once.` : `A pack can hold at most ${p.maxPerPack} × "${p.name}".`,
+          );
+        }
+        const notForSale = allowUnavailable ? null : unavailableReason(p);
+        if (notForSale) throw new BadRequestException(notForSale.replace('remove it from your basket', 'build your pack again'));
+        return { p, qty: item.qty ?? 1 };
+      });
+      const total = round2(pack.price * b.qty);
+      const sachetShare = pack.price / pack.size;
+      for (const { p, qty } of items) {
+        // Tax on each sachet's share of the pack price (never discounted).
+        tax += taxFor(p, sachetShare, qty * b.qty);
+        weightGrams += (readSupplyOptions(p.supplyOptions)[0]?.weightGrams ?? defaultWeight) * qty * b.qty;
+      }
+      spend += total;
+      lineItems.push({
+        productId: `pack-${pack.id}`,
+        productName: `Discovery Pack · ${packLabel(pack)}`,
+        productImage: items[0]?.p.image ?? '',
+        sizeLabel: packLabel(pack),
+        planLabel: items.map(({ p, qty }) => `${qty}× ${p.name}`).join(', ').slice(0, 190),
+        quantity: b.qty,
+        unitPrice: pack.price,
+        totalPrice: total,
+        isBundle: true,
+        bundleData: {
+          kind: 'sachet-pack',
+          packId: pack.id,
+          size: pack.size,
+          // `price` = this sachet's share of the pack price (orders pages show it per item).
+          items: items.map(({ p, qty }) => ({ productId: p.id, name: p.name, image: p.image ?? '', qty, price: round2(sachetShare) })),
+          total: pack.price,
+        },
+      });
+    }
+    return { spend: round2(spend), lineItems, tax: round2(tax), weightGrams };
   }
 
   /** slug → category display name (from the CMS categories section), for error messages. */
@@ -835,6 +936,9 @@ export class CheckoutService {
       ? await this.loyaltyService.pointsForOrder(finalUserId, pricing.pointsEligibleSpend)
       : 0;
 
+    // Earnings by currency: what the customer was viewing in, at today's rate (from the server's config).
+    const display = await this.resolveDisplayCurrency(input.displayCurrency);
+
     const order = await this.prisma.order.create({
       data: {
         orderNumber,
@@ -857,6 +961,8 @@ export class CheckoutService {
         promoCode: pricing.promoCode,
         total: pricing.total,
         currency: 'gbp',
+        displayCurrency: display.code,
+        displayRate: display.rate,
         status: orderStatus,
         paymentStatus,
         paymentMode: input.paymentMode ?? 'stripe',
@@ -1401,6 +1507,12 @@ export class CheckoutService {
 
   /** Dashboard → Shipping settings (CMS section "shipping"), or the defaults. */
   /** Dashboard → Subscriptions → Settings (store-wide discount, first-order discount), or the defaults. */
+  private async resolveDisplayCurrency(code?: string | null): Promise<{ code: string; rate: number }> {
+    if (!code || code.toUpperCase() === 'GBP') return { code: 'GBP', rate: 1 };
+    const record = this.prisma.cmsSection?.findUnique ? await this.prisma.cmsSection.findUnique({ where: { key: CURRENCY_CMS_KEY } }) : null;
+    return displayCurrencyFor(record?.data, code);
+  }
+
   private async loadSubscriptionSettings(): Promise<SubscriptionSettings> {
     const record = this.prisma.cmsSection?.findUnique ? await this.prisma.cmsSection.findUnique({ where: { key: SUBSCRIPTION_SETTINGS_KEY } }) : null;
     return readSubscriptionSettings(record?.data);

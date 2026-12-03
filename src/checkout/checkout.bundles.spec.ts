@@ -26,7 +26,7 @@ const PRODUCTS = [
   dbProduct('gone', 'tea', 10, { archivedAt: new Date() }),
 ];
 
-function makeService(config: Partial<BundleConfig> = {}) {
+function makeService(config: Partial<BundleConfig> = {}, appliesTo = 'all') {
   const bundle = { ...DEFAULT_BUNDLE_CONFIG, ...config };
   const prisma = {
     product: {
@@ -54,6 +54,7 @@ function makeService(config: Partial<BundleConfig> = {}) {
         customerRange: 100,
         uses: 0,
         archivedAt: null,
+        appliesTo,
       }),
     },
   };
@@ -110,26 +111,19 @@ describe('CheckoutService — make your own bundle', () => {
     expect(pricing.subtotal).toBe(52.25);
   });
 
-  it('keeps coupons off bundles when "allow coupons" is off', async () => {
-    const on = await makeService().calculatePricing({
-      bundles: [bundle([['tea1', 1], ['cof1', 1]])],
-      promoCode: 'SAVE10',
-    });
-    expect(on.discount).toBe(3.8);
-
-    const off = await makeService({ discounts: { ...DEFAULT_BUNDLE_CONFIG.discounts, allowCoupons: false } }).calculatePricing({
-      bundles: [bundle([['tea1', 1], ['cof1', 1]])],
-      promoCode: 'SAVE10',
-    });
-    expect(off.discount).toBe(0);
-    expect(off.promoCode).toBeNull();
+  it('discounts bundles only with a coupon that covers them (Applies to)', async () => {
+    const input = { bundles: [bundle([['tea1', 1], ['cof1', 1]])], promoCode: 'SAVE10' };
+    expect((await makeService({}, 'all').calculatePricing(input)).discount).toBe(3.8);
+    expect((await makeService({}, 'bundles').calculatePricing(input)).discount).toBe(3.8);
+    const products = await makeService({}, 'products').calculatePricing(input);
+    expect(products.discount).toBe(0);
+    expect(products.promoCode).toBeNull();
   });
 
-  it('refuses a coupon on a bundle-only basket at the payment step when coupons are off', async () => {
-    const service = makeService({ discounts: { ...DEFAULT_BUNDLE_CONFIG.discounts, allowCoupons: false } });
+  it('refuses a shop-products coupon on a bundle-only basket at the payment step', async () => {
     await expect(
-      service.calculatePricing({ bundles: [bundle([['tea1', 1], ['cof1', 1]])], promoCode: 'SAVE10' }, { strictPromo: true }),
-    ).rejects.toThrow(/can't be used on bundles/);
+      makeService({}, 'products').calculatePricing({ bundles: [bundle([['tea1', 1], ['cof1', 1]])], promoCode: 'SAVE10' }, { strictPromo: true }),
+    ).rejects.toThrow(/only works on shop products/);
   });
 
   it('applies the spend reward only when enabled', async () => {

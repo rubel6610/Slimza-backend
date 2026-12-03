@@ -136,7 +136,8 @@ export const priceWhere = (min?: number, max?: number): Prisma.ProductWhereInput
   min === undefined && max === undefined ? {} : { price: { ...(min !== undefined ? { gte: min } : {}), ...(max !== undefined ? { lte: max } : {}) } };
 
 /** Only what the public may see. */
-export const PUBLIC_PRODUCT_WHERE: Prisma.ProductWhereInput = { archivedAt: null, publishStatus: 'published' };
+/** Live, published, real products (Discovery Pack sachets are never listed with products). */
+export const PUBLIC_PRODUCT_WHERE: Prisma.ProductWhereInput = { archivedAt: null, publishStatus: 'published', isSachet: false };
 
 export const slugifyTag = (tag: string) => tag.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 

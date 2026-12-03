@@ -147,6 +147,70 @@ describe('CheckoutService', () => {
     expect(pricing.promoCode).toBeNull();
   });
 
+  describe('Discovery Packs and coupon scope', () => {
+    const sachet = (id: string) => ({
+      id, slug: id, name: `Sachet ${id}`, price: 1, image: '', stockStatus: 'In Stock', archivedAt: null, publishStatus: 'published',
+      supplyOptions: [{ id: 'sachet', label: 'Single sachet', interval: 'month', intervalCount: 1, price: 1 }],
+      subscriptionEnabled: false, taxIncluded: true, isSachet: true,
+    });
+    const product = { id: 'p01', slug: 'p01', name: 'Slimza Detox Elixir', price: 27.99, image: '', stockStatus: 'In Stock', archivedAt: null, publishStatus: 'published', supplyOptions: null, subscriptionEnabled: false, taxIncluded: true, isSachet: false };
+    const coupon = (appliesTo: string) => ({ id: 'c', code: 'TEN', discountPercent: 10, customerRange: 100, uses: 0, generateDate: '2026-01-01', expiredDate: '2099-12-31', isActive: true, appliesTo });
+    const pack = (items: { productId: string; qty: number }[], packId = 'p10') => ({ packId, qty: 1, items });
+
+    beforeEach(() => {
+      mockPrisma.cmsSection.findUnique.mockImplementation(({ where }: { where: { key: string } }) =>
+        Promise.resolve(
+          where.key === 'discovery_pack'
+            ? { key: 'discovery_pack', data: { enabled: true, title: 'Discovery Pack', eyebrow: '', tagline: '', description: '', highlight: '', imageUrl: '', points: [], note: '', packs: [{ id: 'p10', size: 10, price: 9.99, label: '', active: true }] } }
+            : null,
+        ),
+      );
+      mockPrisma.product.findFirst.mockImplementation(({ where }: { where: { OR: { id?: string }[] } }) => Promise.resolve(where.OR[0].id === 'p01' ? product : sachet(where.OR[0].id!)));
+      mockPrisma.product.findMany.mockImplementation(({ where }: { where: { id: { in: string[] } } }) => Promise.resolve(where.id.in.map((id) => (id === 'p01' ? product : sachet(id)))));
+    });
+
+    it('refuses a single sachet bought on its own', async () => {
+      await expect(service.calculatePricing({ lines: [{ productId: 's1', sizeIndex: 0, months: 1, qty: 1, optionId: 'sachet' }] } as never)).rejects.toThrow(/Discovery Packs only/);
+    });
+
+    it('charges the pack price for exactly the pack size, any mix', async () => {
+      const pricing = await service.calculatePricing({ lines: [], bundles: [pack([{ productId: 's1', qty: 6 }, { productId: 's2', qty: 4 }])] } as never);
+      expect(pricing.subtotal).toBe(9.99);
+      expect(pricing.lineItems[0]).toMatchObject({ productName: 'Discovery Pack · 10 sachets', unitPrice: 9.99, isBundle: true });
+      await expect(service.calculatePricing({ lines: [], bundles: [pack([{ productId: 's1', qty: 9 }])] } as never)).rejects.toThrow(/exactly 10 sachets/);
+      await expect(service.calculatePricing({ lines: [], bundles: [pack([{ productId: 's1', qty: 10 }], 'gone')] } as never)).rejects.toThrow(/no longer available/);
+      await expect(service.calculatePricing({ lines: [], bundles: [pack([{ productId: 'p01', qty: 10 }])] } as never)).rejects.toThrow(/no longer available/);
+    });
+
+    it('respects a sachet\'s "how many in one pack" limit', async () => {
+      mockPrisma.product.findMany.mockImplementation(({ where }: { where: { id: { in: string[] } } }) =>
+        Promise.resolve(where.id.in.map((id) => ({ ...sachet(id), maxPerPack: id === 's1' ? 1 : null }))),
+      );
+      await expect(service.calculatePricing({ lines: [], bundles: [pack([{ productId: 's1', qty: 2 }, { productId: 's2', qty: 8 }])] } as never)).rejects.toThrow(/only be in a pack once/);
+      const ok = await service.calculatePricing({ lines: [], bundles: [pack([{ productId: 's1', qty: 1 }, { productId: 's2', qty: 9 }])] } as never);
+      expect(ok.subtotal).toBe(9.99);
+    });
+
+    it('applies a coupon only to what it covers', async () => {
+      const input = { lines: [{ productId: 'p01', sizeIndex: 0, months: 1, qty: 1 }], bundles: [pack([{ productId: 's1', qty: 10 }])], promoCode: 'TEN' };
+      mockPrisma.coupon.findUnique.mockResolvedValue(coupon('all'));
+      expect((await service.calculatePricing(input as never)).discount).toBe(3.8);
+      mockPrisma.coupon.findUnique.mockResolvedValue(coupon('sachets'));
+      expect((await service.calculatePricing(input as never)).discount).toBe(1);
+      mockPrisma.coupon.findUnique.mockResolvedValue(coupon('products'));
+      expect((await service.calculatePricing(input as never)).discount).toBe(2.8);
+    });
+
+    it('refuses a code when the basket has nothing it covers', async () => {
+      mockPrisma.coupon.findUnique.mockResolvedValue(coupon('bundles'));
+      const input = { lines: [{ productId: 'p01', sizeIndex: 0, months: 1, qty: 1 }], promoCode: 'TEN' };
+      await expect(service.calculatePricing(input as never, { strictPromo: true })).rejects.toThrow(/only works on bundles/);
+      const pricing = await service.calculatePricing(input as never);
+      expect(pricing.discount).toBe(0);
+      expect(pricing.promoCode).toBeNull();
+    });
+  });
+
   it('confirms and records order in database', async () => {
     mockPrisma.order.findUnique.mockResolvedValue(null);
     mockPrisma.order.create.mockResolvedValue({

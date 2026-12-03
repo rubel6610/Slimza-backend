@@ -3,6 +3,14 @@ import { archiveFilterSchema } from '../common/archive/archive.js';
 import { STOCK_STATUSES } from './product-availability.js';
 import { supplyOptionsSchema } from './supply-options.js';
 
+/** One information tab on the product page. Body is Markdown (the dashboard's rich text editor). */
+export const productInfoTabSchema = z.object({
+  id: z.string().trim().min(1).max(60),
+  title: z.string().trim().min(1, 'Every tab needs a title').max(60),
+  body: z.string().max(20_000),
+});
+export const productInfoTabsSchema = z.array(productInfoTabSchema).max(12, 'A product can have at most 12 tabs');
+
 export const createProductSchema = z.object({
   name: z.string().trim().min(1, 'Product name is required'),
   slug: z.string().trim().optional(),
@@ -38,6 +46,12 @@ export const createProductSchema = z.object({
   subscriptionEnabled: z.boolean().optional(),
   /** Wellness Product Hub groups this product belongs to (omit to leave them unchanged). */
   hubGroupIds: z.array(z.string().trim().min(1).max(60)).max(40).optional(),
+  /** Product page information tabs (omit to leave them unchanged). */
+  infoTabs: productInfoTabsSchema.optional(),
+  /** Discovery Pack sachet (create only — ignored on update). */
+  isSachet: z.boolean().optional(),
+  /** Sachets: most of this sachet in one pack (1 = once). null = no limit. */
+  maxPerPack: z.coerce.number().int().min(1).max(100).nullable().optional(),
 });
 export type CreateProductInput = z.infer<typeof createProductSchema>;
 
@@ -56,6 +70,8 @@ export const queryProductSchema = z.object({
   limit: z.coerce.number().int().min(1).max(100).optional().default(50),
   /** exclude (default) | only | include — honoured for admins only. */
   archived: archiveFilterSchema,
+  /** Discovery Pack sachets: left out of every list (default), or the only thing listed ("only"). */
+  sachets: z.enum(['exclude', 'only']).optional().default('exclude'),
 });
 export type QueryProductInput = z.infer<typeof queryProductSchema>;
 

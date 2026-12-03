@@ -70,6 +70,11 @@ export class UsersService {
     });
     if (!existing) throw new NotFoundException('User not found');
 
+    // The admin's email is the login of the whole shop: it is set once (npm run admin:create) and never changed from the app.
+    if (existing.role === UserRole.ADMIN && input.email && input.email !== existing.email) {
+      throw new ForbiddenException('The admin email cannot be changed.');
+    }
+
     if (input.email && input.email !== existing.email) {
       const emailTaken = await this.prisma.user.findUnique({
         where: { email: input.email },
