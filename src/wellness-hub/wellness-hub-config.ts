@@ -38,16 +38,41 @@ export const hubGroupSchema = z.object({
   archivedAt: z.string().nullable().optional(),
 });
 
+/** Homepage grid: cards per row on phones/tablets and on laptops/desktops (Dashboard → Wellness Product Hub → Layout). */
+export const HUB_COLUMNS = {
+  mobile: { min: 2, max: 4, default: 4 },
+  desktop: { min: 3, max: 8, default: 7 },
+} as const;
+
 export const wellnessHubConfigSchema = z.object({
   enabled: z.boolean(),
   title: text(80).min(1, 'Give the section a title'),
+  // Optional so sections saved before the setting existed still load and save.
+  mobileColumns: z
+    .number()
+    .int()
+    .min(HUB_COLUMNS.mobile.min, `Phones: ${HUB_COLUMNS.mobile.min} to ${HUB_COLUMNS.mobile.max} cards per row`)
+    .max(HUB_COLUMNS.mobile.max, `Phones: ${HUB_COLUMNS.mobile.min} to ${HUB_COLUMNS.mobile.max} cards per row`)
+    .default(HUB_COLUMNS.mobile.default),
+  desktopColumns: z
+    .number()
+    .int()
+    .min(HUB_COLUMNS.desktop.min, `Desktop: ${HUB_COLUMNS.desktop.min} to ${HUB_COLUMNS.desktop.max} cards per row`)
+    .max(HUB_COLUMNS.desktop.max, `Desktop: ${HUB_COLUMNS.desktop.min} to ${HUB_COLUMNS.desktop.max} cards per row`)
+    .default(HUB_COLUMNS.desktop.default),
   groups: z.array(hubGroupSchema).max(40),
 });
 
 export type HubGroup = z.infer<typeof hubGroupSchema>;
 export type WellnessHubConfig = z.infer<typeof wellnessHubConfigSchema>;
 
-export const EMPTY_WELLNESS_HUB: WellnessHubConfig = { enabled: true, title: 'Wellness Product Hub', groups: [] };
+export const EMPTY_WELLNESS_HUB: WellnessHubConfig = {
+  enabled: true,
+  title: 'Wellness Product Hub',
+  mobileColumns: HUB_COLUMNS.mobile.default,
+  desktopColumns: HUB_COLUMNS.desktop.default,
+  groups: [],
+};
 
 export function parseWellnessHubForSave(raw: unknown): { ok: true; data: WellnessHubConfig } | { ok: false; message: string } {
   const parsed = wellnessHubConfigSchema.safeParse(raw);

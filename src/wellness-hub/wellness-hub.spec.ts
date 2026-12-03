@@ -17,6 +17,20 @@ describe('wellness hub config', () => {
     expect(parseWellnessHubForSave({ enabled: true, title: 'Hub', groups: [group({ slug: 'Not ok!' })] }).ok).toBe(false);
     expect(parseWellnessHubForSave({ enabled: true, title: 'Hub', groups: [group({ name: '' })] }).ok).toBe(false);
   });
+
+  it('keeps the cards-per-row layout, with defaults for older saves', () => {
+    const old = parseWellnessHubForSave({ enabled: true, title: 'Hub', groups: [] });
+    expect(old.ok && [old.data.mobileColumns, old.data.desktopColumns]).toEqual([4, 7]);
+    const set = parseWellnessHubForSave({ enabled: true, title: 'Hub', mobileColumns: 2, desktopColumns: 5, groups: [] });
+    expect(set.ok && [set.data.mobileColumns, set.data.desktopColumns]).toEqual([2, 5]);
+  });
+
+  it('rejects a layout outside the allowed range', () => {
+    expect(parseWellnessHubForSave({ enabled: true, title: 'Hub', mobileColumns: 1, groups: [] }).ok).toBe(false);
+    expect(parseWellnessHubForSave({ enabled: true, title: 'Hub', mobileColumns: 5, groups: [] }).ok).toBe(false);
+    expect(parseWellnessHubForSave({ enabled: true, title: 'Hub', desktopColumns: 9, groups: [] }).ok).toBe(false);
+    expect(parseWellnessHubForSave({ enabled: true, title: 'Hub', desktopColumns: 4.5, groups: [] }).ok).toBe(false);
+  });
 });
 
 describe('WellnessHubService', () => {
