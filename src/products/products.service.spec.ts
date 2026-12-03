@@ -63,7 +63,7 @@ describe('ProductsService Redis caching', () => {
       expect.any(Function),
     );
 
-    await service.search({ q: '', category: [], brand: [], flag: [], page: 1, limit: 12 });
+    await service.search({ q: '', category: [], brand: [], flag: [], status: [], page: 1, limit: 12 });
     expect(redis.wrap).toHaveBeenCalledWith(
       expect.stringContaining('products:search:'),
       120,
@@ -74,6 +74,15 @@ describe('ProductsService Redis caching', () => {
     await service.findAll({}, true);
     await service.findOne('prod-1', true);
     expect(redis.wrap).not.toHaveBeenCalled();
+  });
+
+  it('search preview (navbar dropdown) selects only the shown fields and skips facet counts', async () => {
+    const { service, prisma } = makeService();
+    const res = await service.search({ q: 'tea', category: [], brand: [], flag: [], status: [], page: 1, limit: 6, preview: 'true' });
+    expect(prisma.product.findMany).toHaveBeenCalledTimes(1); // no tag index scan
+    expect(Object.keys(prisma.product.findMany.mock.calls[0][0].select)).toEqual(['id', 'slug', 'name', 'image', 'price', 'originalPrice', 'category']);
+    expect(prisma.product.groupBy).not.toHaveBeenCalled();
+    expect(res.facets).toEqual({ categories: {}, brands: {}, flags: {}, statuses: {} });
   });
 
   it('invalidates products and wellness-hub caches on update and archive', async () => {

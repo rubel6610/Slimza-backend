@@ -17,11 +17,16 @@ import { RedisService } from '../redis/redis.service.js';
 import { priceFromOptions, readSupplyOptions } from './supply-options.js';
 import { WellnessHubService } from '../wellness-hub/wellness-hub.service.js';
 import {
+  EMPTY_FACETS,
   PUBLIC_PRODUCT_WHERE,
+  SEARCH_PREVIEW_SELECT,
   brandWhere,
   buildPageMeta,
   categoryWhere,
   flagWhere,
+  productViewWhere,
+  statusWhere,
+  PRODUCT_STATUSES,
   parseSearchTerms,
   priceWhere,
   searchOrderBy,
@@ -137,11 +142,13 @@ export class ProductsService {
       category: query.category ?? [],
       brand: query.brand ?? [],
       flag: query.flag ?? [],
+      status: query.status ?? [],
       min: query.min ?? null,
       max: query.max ?? null,
       sort: query.sort ?? '',
       page: query.page,
       limit: query.limit,
+      preview: query.preview === 'true',
     })}`;
     return this.redis.wrap(cacheKey, PRODUCT_SEARCH_CACHE_TTL_SECONDS, () =>
       this.loadSearch(query),
@@ -152,7 +159,9 @@ export class ProductsService {
     const terms = parseSearchTerms(query.q);
     const searching = terms.fulltext.length + terms.short.length > 0;
     const sort = query.sort ?? (searching ? 'relevance' : 'default');
-    const tagsBySlug = await this.tagIndex();
+    const preview = query.preview === 'true';
+    // The tag index is only needed to filter by tag or to count tags for the sidebar.
+    const tagsBySlug = preview && !query.flag?.length ? new Map<string, string[]>() : await this.tagIndex();
 
     // Each filter is built once; facets re-use them while leaving their own filter out
     // ("how many products would I get if I ticked this brand too?").
@@ -161,14 +170,16 @@ export class ProductsService {
       category: categoryWhere(query.category),
       brand: brandWhere(query.brand),
       flags: flagWhere(query.flag, tagsBySlug),
+      status: statusWhere(query.status),
       price: priceWhere(query.min, query.max),
     };
-    const build = (omit?: 'category' | 'brand' | 'flags'): Prisma.ProductWhereInput => ({
+    const build = (omit?: 'category' | 'brand' | 'flags' | 'status'): Prisma.ProductWhereInput => ({
       AND: [
         ...parts.base,
         omit === 'category' ? {} : parts.category,
         omit === 'brand' ? {} : parts.brand,
         ...(omit === 'flags' ? [] : parts.flags),
+        omit === 'status' ? {} : parts.status,
         parts.price,
       ],
     });
@@ -176,8 +187,10 @@ export class ProductsService {
 
     const [total, items, facets] = await Promise.all([
       this.prisma.product.count({ where }),
-      this.prisma.product.findMany({ where, orderBy: searchOrderBy(sort, terms), ...toSkipTake(query) }),
-      this.searchFacets(build, tagsBySlug),
+      preview
+        ? this.prisma.product.findMany({ where, orderBy: searchOrderBy(sort, terms), ...toSkipTake(query), select: SEARCH_PREVIEW_SELECT })
+        : this.prisma.product.findMany({ where, orderBy: searchOrderBy(sort, terms), ...toSkipTake(query) }),
+      preview ? EMPTY_FACETS : this.searchFacets(build, tagsBySlug),
     ]);
 
     return {
@@ -191,13 +204,14 @@ export class ProductsService {
 
   /** Counts for the filter sidebar, computed in the database. */
   private async searchFacets(
-    build: (omit?: 'category' | 'brand' | 'flags') => Prisma.ProductWhereInput,
+    build: (omit?: 'category' | 'brand' | 'flags' | 'status') => Prisma.ProductWhereInput,
     tagsBySlug: Map<string, string[]>,
   ): Promise<SearchFacets> {
-    const [brandGroups, categoryGroups, cmsCategories] = await Promise.all([
+    const [brandGroups, categoryGroups, cmsCategories, statusGroups] = await Promise.all([
       this.prisma.product.groupBy({ by: ['brand'], where: build('brand'), _count: { _all: true } }),
       this.prisma.product.groupBy({ by: ['category'], where: build('category'), _count: { _all: true } }),
       this.prisma.cmsSection.findUnique({ where: { key: 'categories' } }),
+      this.prisma.product.groupBy({ by: ['stockStatus'], where: build('status'), _count: { _all: true } }),
     ]);
 
     // Products can sit in several categories (the `categories` JSON list), so each
@@ -219,6 +233,10 @@ export class ProductsService {
       flags: Object.fromEntries(
         flagSlugs
           .map((slug, i) => [slug, { name: tagsBySlug.get(slug)?.[0] ?? slug, count: flagCounts[i] }] as const)
+          .filter(([, v]) => v.count > 0),
+      ),
+      statuses: Object.fromEntries(
+        PRODUCT_STATUSES.map((name) => [slugifyTag(name), { name, count: statusGroups?.find((g) => g.stockStatus === name)?._count._all ?? 0 }] as const)
           .filter(([, v]) => v.count > 0),
       ),
     };
@@ -278,6 +296,10 @@ export class ProductsService {
 
     if (query.featured) {
       and.push({ featured: query.featured === 'true' });
+    }
+
+    if (query.view) {
+      and.push(productViewWhere(query.view));
     }
 
     const where: Prisma.ProductWhereInput = { AND: and };

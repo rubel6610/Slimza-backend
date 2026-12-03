@@ -65,6 +65,8 @@ export const queryProductSchema = z.object({
   tag: z.string().trim().optional(),
   publishStatus: z.string().trim().optional(),
   featured: z.enum(['true', 'false']).optional(),
+  /** Dashboard product tabs (admins): on-sale | offered | out-of-stock | coming-soon. */
+  view: z.enum(['on-sale', 'offered', 'out-of-stock', 'coming-soon']).optional(),
   sort: z.string().trim().optional(),
   page: z.coerce.number().int().min(1).optional().default(1),
   limit: z.coerce.number().int().min(1).max(100).optional().default(50),

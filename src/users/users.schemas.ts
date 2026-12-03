@@ -71,6 +71,9 @@ export const adminUsersPageQuerySchema = listQuerySchema({
   archived: archiveFilterSchema,
   status: z.enum(['ACTIVE', 'SUSPENDED']).optional(),
   role: z.enum(['ADMIN', 'CUSTOMER']).optional(),
+  /** Archived accounts: closed by the customer themselves, or archived by an admin. */
+  closedBy: z.enum(['customer', 'admin']).optional(),
+  verified: z.enum(['true', 'false']).optional(),
 });
 export type AdminUsersPageQuery = z.infer<typeof adminUsersPageQuerySchema>;
 

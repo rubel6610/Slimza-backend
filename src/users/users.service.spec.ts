@@ -99,6 +99,20 @@ describe('UsersService', () => {
     });
   });
 
+  it('findPage filters archived accounts by who closed them, and by verified email', async () => {
+    mockPrisma.user.count = vi.fn().mockResolvedValue(0);
+    mockPrisma.user.findMany.mockResolvedValue([]);
+    const base = { page: 1, limit: 10, q: 'ali', sort: 'createdAt:desc' as const, archived: 'only' as const };
+    await service.findPage({ ...base, closedBy: 'customer', verified: 'false' });
+    const where = mockPrisma.user.findMany.mock.calls[0][0].where;
+    expect(where).toMatchObject({ deletedAt: { not: null }, isEmailVerified: false });
+    expect(where.OR.map((o: Record<string, unknown>) => Object.keys(o)[0])).toEqual(['name', 'firstName', 'lastName', 'email', 'phone']);
+    await service.findPage({ ...base, closedBy: 'admin' });
+    expect(mockPrisma.user.findMany.mock.calls[1][0].where).toMatchObject({ deletedAt: null });
+    expect(mockPrisma.user.findMany.mock.calls[1][0].skip).toBe(0);
+    expect(mockPrisma.user.findMany.mock.calls[1][0].take).toBe(10);
+  });
+
   it('rejects unsupported avatar mime types', async () => {
     await expect(
       service.updateAvatar('u1', {

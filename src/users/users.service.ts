@@ -383,7 +383,9 @@ export class UsersService {
       ...archiveWhere(query.archived),
       ...(query.status ? { status: query.status } : {}),
       ...(query.role ? { role: query.role } : {}),
-      ...searchWhere(query.q, ['name', 'email', 'phone']),
+      ...(query.closedBy === 'customer' ? { deletedAt: { not: null } } : query.closedBy === 'admin' ? { deletedAt: null } : {}),
+      ...(query.verified ? { isEmailVerified: query.verified === 'true' } : {}),
+      ...searchWhere(query.q, ['name', 'firstName', 'lastName', 'email', 'phone']),
     };
 
     // 2. Count + fetch the page together; the same `where` is used for both,

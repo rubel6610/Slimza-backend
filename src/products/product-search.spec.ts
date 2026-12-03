@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
+  productViewWhere,
+  statusWhere,
   flagWhere,
   parseSearchTerms,
   priceWhere,
@@ -70,5 +72,24 @@ describe('query building', () => {
     expect(productSearchQuerySchema.parse({ category: 'a, b,a', limit: '24' })).toMatchObject({ category: ['a', 'b'], limit: 24, page: 1 });
     expect(productSearchQuerySchema.safeParse({ sort: 'hack' }).success).toBe(false);
     expect(productSearchQuerySchema.safeParse({ limit: '500' }).success).toBe(false);
+  });
+});
+
+describe('statusWhere', () => {
+  it('maps status slugs to stored stock statuses and ignores unknown ones', () => {
+    expect(statusWhere([])).toEqual({});
+    expect(statusWhere(['in-stock', 'coming-soon', 'nope'])).toEqual({ stockStatus: { in: ['In Stock', 'Coming Soon'] } });
+    expect(statusWhere(['nope'])).toEqual({ stockStatus: { in: [] } });
+  });
+});
+
+describe('productViewWhere', () => {
+  it('builds the dashboard tab filters', () => {
+    expect(productViewWhere('on-sale')).toEqual({ discountPercent: { gt: 0 } });
+    expect(productViewWhere('offered')).toEqual({ offered: true });
+    expect(productViewWhere('coming-soon')).toEqual({ stockStatus: 'Coming Soon' });
+    expect(productViewWhere('out-of-stock')).toEqual({
+      OR: [{ stockStatus: 'Out of Stock' }, { unlimitedStock: false, stockQuantity: { lte: 0 }, stockStatus: { not: 'Coming Soon' } }],
+    });
   });
 });
