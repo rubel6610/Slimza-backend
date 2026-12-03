@@ -24,6 +24,7 @@
 import { z } from 'zod';
 import type { Prisma } from '../generated/prisma/client.js';
 import { buildPageMeta, toSkipTake } from '../common/pagination/pagination.js';
+import { COMING_SOON_WHERE, OUT_OF_STOCK_WHERE } from './product-availability.js';
 
 export const SEARCH_SORTS = ['relevance', 'default', 'price-asc', 'price-desc', 'rating', 'newest', 'name'] as const;
 export type SearchSort = (typeof SEARCH_SORTS)[number];
@@ -156,15 +157,9 @@ export function productViewWhere(view: 'on-sale' | 'offered' | 'out-of-stock' | 
     case 'offered':
       return { offered: true };
     case 'coming-soon':
-      return { stockStatus: 'Coming Soon' };
+      return COMING_SOON_WHERE;
     case 'out-of-stock':
-      // Marked out of stock, or counted stock ran out (and not "coming soon").
-      return {
-        OR: [
-          { stockStatus: 'Out of Stock' },
-          { unlimitedStock: false, stockQuantity: { lte: 0 }, stockStatus: { not: 'Coming Soon' } },
-        ],
-      };
+      return OUT_OF_STOCK_WHERE;
   }
 }
 
