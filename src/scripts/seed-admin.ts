@@ -8,7 +8,7 @@ import { hashPassword } from '../auth/crypto.util.js';
 const email = process.env.ADMIN_EMAIL?.trim().toLowerCase();
 const password = process.env.ADMIN_PASSWORD || '';
 const name = process.env.ADMIN_NAME?.trim() || 'Admin';
-console.log("email:",email,"password:",password,name);
+
 if (!email || password.length < 6) {
   console.error('Set ADMIN_EMAIL and ADMIN_PASSWORD (at least 6 characters).');
   process.exit(1);
