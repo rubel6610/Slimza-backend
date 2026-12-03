@@ -12,8 +12,8 @@
   },
   "packageManager": "npm@11.17.0",
   "scripts": {
-    "dev": "nest start --watch",
-    "build": "nest build",
+    "dev": "node init && nest start --watch",
+    "build": "node init && nest build",
     "admin:create": "node dist/scripts/seed-admin.js",
     "migrate:deploy": "prisma migrate deploy",
     "lint": "oxlint --type-aware src/ test/",

@@ -14,6 +14,10 @@ import {
 import type { Prisma } from '../generated/prisma/client.js';
 import { MediaService } from '../media/media.service.js';
 import { RedisService } from '../redis/redis.service.js';
+import {
+  SHOP_AVAILABILITY_ORDER,
+  sliceAvailabilityBuckets,
+} from './product-availability.js';
 import { priceFromOptions, readSupplyOptions } from './supply-options.js';
 import { WellnessHubService } from '../wellness-hub/wellness-hub.service.js';
 import {
@@ -184,13 +188,31 @@ export class ProductsService {
       ],
     });
     const where = build();
+    const orderBy = searchOrderBy(sort, terms);
 
-    const [total, items, facets] = await Promise.all([
-      this.prisma.product.count({ where }),
-      preview
-        ? this.prisma.product.findMany({ where, orderBy: searchOrderBy(sort, terms), ...toSkipTake(query), select: SEARCH_PREVIEW_SELECT })
-        : this.prisma.product.findMany({ where, orderBy: searchOrderBy(sort, terms), ...toSkipTake(query) }),
-      preview ? EMPTY_FACETS : this.searchFacets(build, tagsBySlug),
+    if (preview) {
+      const [total, items] = await Promise.all([
+        this.prisma.product.count({ where }),
+        this.prisma.product.findMany({
+          where,
+          orderBy,
+          ...toSkipTake(query),
+          select: SEARCH_PREVIEW_SELECT,
+        }),
+      ]);
+
+      return {
+        items,
+        meta: buildPageMeta(query.page, query.limit, total),
+        facets: EMPTY_FACETS,
+        sort,
+        terms: [...terms.fulltext, ...terms.short],
+      };
+    }
+
+    const [{ items, total }, facets] = await Promise.all([
+      this.findPageByAvailability(where, orderBy, query.page, query.limit),
+      this.searchFacets(build, tagsBySlug),
     ]);
 
     return {
@@ -200,6 +222,75 @@ export class ProductsService {
       sort,
       terms: [...terms.fulltext, ...terms.short],
     };
+  }
+
+  /**
+   * Returns one page ordered by shop availability first (In Stock -> Coming Soon -> Out of Stock),
+   * keeping `orderBy` intact within each group across all pages.
+   */
+  private async findPageByAvailability(
+    where: Prisma.ProductWhereInput,
+    orderBy: Prisma.ProductOrderByWithRelationInput[],
+    page: number,
+    limit: number,
+  ) {
+    const bucketWheres = SHOP_AVAILABILITY_ORDER.map(
+      (availability): Prisma.ProductWhereInput => ({ AND: [where, availability] }),
+    );
+    const counts = await Promise.all(
+      bucketWheres.map((bucketWhere) => this.prisma.product.count({ where: bucketWhere })),
+    );
+    const total = counts.reduce((sum, count) => sum + count, 0);
+    const slices = sliceAvailabilityBuckets(counts, page, limit);
+
+    const groups = await Promise.all(
+      slices.map((slice, index) =>
+        slice.take > 0
+          ? this.prisma.product.findMany({
+              where: bucketWheres[index],
+              orderBy,
+              skip: slice.skip,
+              take: slice.take,
+            })
+          : Promise.resolve([]),
+      ),
+    );
+
+    return { items: groups.flat(), total };
+  }
+
+  private async findPageDirect(
+    where: Prisma.ProductWhereInput,
+    orderBy: Prisma.ProductOrderByWithRelationInput[],
+    page: number,
+    limit: number,
+  ) {
+    const [items, total] = await Promise.all([
+      this.prisma.product.findMany({
+        where,
+        orderBy,
+        ...toSkipTake({ page, limit }),
+      }),
+      this.prisma.product.count({ where }),
+    ]);
+
+    return { items, total };
+  }
+
+  private listOrderBy(sort?: string): Prisma.ProductOrderByWithRelationInput[] {
+    const stable: Prisma.ProductOrderByWithRelationInput = { id: 'asc' };
+    switch (sort) {
+      case 'price-asc':
+        return [{ price: 'asc' }, stable];
+      case 'price-desc':
+        return [{ price: 'desc' }, stable];
+      case 'newest':
+        return [{ createdAt: 'desc' }, stable];
+      case 'name':
+        return [{ name: 'asc' }, stable];
+      default:
+        return [{ featuredRank: 'asc' }, stable];
+    }
   }
 
   /** Counts for the filter sidebar, computed in the database. */
@@ -303,31 +394,13 @@ export class ProductsService {
     }
 
     const where: Prisma.ProductWhereInput = { AND: and };
-
-    let orderBy: Prisma.ProductOrderByWithRelationInput = { featuredRank: 'asc' };
-    if (query.sort === 'price-asc') {
-      orderBy = { price: 'asc' };
-    } else if (query.sort === 'price-desc') {
-      orderBy = { price: 'desc' };
-    } else if (query.sort === 'newest') {
-      orderBy = { createdAt: 'desc' };
-    } else if (query.sort === 'name') {
-      orderBy = { name: 'asc' };
-    }
-
+    const orderBy = this.listOrderBy(query.sort);
     const page = query.page ?? 1;
     const limit = query.limit ?? 50;
-    const skip = (page - 1) * limit;
 
-    const [items, total] = await Promise.all([
-      this.prisma.product.findMany({
-        where,
-        orderBy,
-        skip,
-        take: limit,
-      }),
-      this.prisma.product.count({ where }),
-    ]);
+    const { items, total } = isAdmin
+      ? await this.findPageDirect(where, orderBy, page, limit)
+      : await this.findPageByAvailability(where, orderBy, page, limit);
 
     return {
       items,
