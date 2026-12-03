@@ -11,4 +11,4 @@ uploads
 .github
 .vscode
 *.md
-scripts
+scripts*.tsbuildinfo

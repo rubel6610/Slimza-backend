@@ -37,19 +37,26 @@ const csv = z
 
 const money = z.coerce.number().min(0).max(100_000).optional();
 
-/** `GET /products/search?q=&category=a,b&brand=&flag=&min=&max=&sort=&page=&limit=` */
+/** `GET /products/search?q=&category=a,b&brand=&flag=&status=&min=&max=&sort=&page=&limit=` */
 export const productSearchQuerySchema = z.object({
   q: z.string().trim().max(120).optional().default(''),
   category: csv,
   brand: csv,
   /** Flag slugs, e.g. "best-selling" (products store them as tags). */
   flag: csv,
+  /** Stock status slugs: in-stock, low-stock, out-of-stock, coming-soon. */
+  status: csv,
   min: money,
   max: money,
   /** `relevance` when searching, `default` (featured order) otherwise. */
   sort: z.enum(SEARCH_SORTS).optional(),
   page: z.coerce.number().int().min(1).max(1000).optional().default(1),
   limit: z.coerce.number().int().min(1).max(60).optional().default(12),
+  /**
+   * `true` = the navbar's live dropdown: only the fields it shows, and no facet counts
+   * (they cost one query per category / tag and the dropdown has no sidebar).
+   */
+  preview: z.enum(['true', 'false']).optional(),
 });
 export type ProductSearchQuery = z.infer<typeof productSearchQuerySchema>;
 
@@ -132,11 +139,53 @@ export function flagWhere(flags: string[], tagsBySlug: Map<string, string[]>): P
   });
 }
 
+/** Stock statuses as stored on products, keyed by their URL slug. */
+export const PRODUCT_STATUSES = ['In Stock', 'Low Stock', 'Out of Stock', 'Coming Soon'] as const;
+
+/** Any of the selected statuses ("in-stock,coming-soon"). Unknown slugs are ignored. */
+export function statusWhere(slugs: string[] = []): Prisma.ProductWhereInput {
+  const names = PRODUCT_STATUSES.filter((name) => slugs.includes(slugifyTag(name)));
+  return slugs.length ? { stockStatus: { in: names } } : {};
+}
+
+/** Dashboard product tabs (GET /products?view=…). */
+export function productViewWhere(view: 'on-sale' | 'offered' | 'out-of-stock' | 'coming-soon'): Prisma.ProductWhereInput {
+  switch (view) {
+    case 'on-sale':
+      return { discountPercent: { gt: 0 } };
+    case 'offered':
+      return { offered: true };
+    case 'coming-soon':
+      return { stockStatus: 'Coming Soon' };
+    case 'out-of-stock':
+      // Marked out of stock, or counted stock ran out (and not "coming soon").
+      return {
+        OR: [
+          { stockStatus: 'Out of Stock' },
+          { unlimitedStock: false, stockQuantity: { lte: 0 }, stockStatus: { not: 'Coming Soon' } },
+        ],
+      };
+  }
+}
+
 export const priceWhere = (min?: number, max?: number): Prisma.ProductWhereInput =>
   min === undefined && max === undefined ? {} : { price: { ...(min !== undefined ? { gte: min } : {}), ...(max !== undefined ? { lte: max } : {}) } };
 
 /** Only what the public may see. */
 /** Live, published, real products (Discovery Pack sachets are never listed with products). */
+/** Columns the navbar search dropdown needs (`?preview=true`). */
+export const SEARCH_PREVIEW_SELECT = {
+  id: true,
+  slug: true,
+  name: true,
+  image: true,
+  price: true,
+  originalPrice: true,
+  category: true,
+} satisfies Prisma.ProductSelect;
+
+export const EMPTY_FACETS: SearchFacets = { categories: {}, brands: {}, flags: {}, statuses: {} };
+
 export const PUBLIC_PRODUCT_WHERE: Prisma.ProductWhereInput = { archivedAt: null, publishStatus: 'published', isSachet: false };
 
 export const slugifyTag = (tag: string) => tag.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -175,6 +224,8 @@ export interface SearchFacets {
   brands: Record<string, number>;
   /** slug → { name (as written on products), count } */
   flags: Record<string, { name: string; count: number }>;
+  /** stock status slug → { name, count } */
+  statuses: Record<string, { name: string; count: number }>;
 }
 
 export { buildPageMeta, toSkipTake };
