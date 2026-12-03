@@ -4,6 +4,7 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import { PUBLIC_PRODUCT_WHERE } from '../products/product-search.js';
 import { RedisService } from '../redis/redis.service.js';
 import {
+  EMPTY_WELLNESS_HUB,
   parseWellnessHubForSave,
   removeProductsFromHub,
   setProductGroups,
@@ -26,7 +27,7 @@ export class WellnessHubService {
   async getConfig(): Promise<WellnessHubConfig> {
     const record = await this.prisma.cmsSection.findUnique({ where: { key: WELLNESS_HUB_CMS_KEY } });
     const parsed = parseWellnessHubForSave(record?.data);
-    return parsed.ok ? parsed.data : { enabled: true, title: 'Wellness Product Hub', groups: [] };
+    return parsed.ok ? parsed.data : EMPTY_WELLNESS_HUB;
   }
 
   /** Product form: put this product in exactly these hub groups. */
