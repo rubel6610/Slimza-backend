@@ -107,6 +107,27 @@ describe('bundle config', () => {
     expect(readBundleConfig(null)).toEqual(DEFAULT_BUNDLE_CONFIG);
     expect(readBundleConfig({ rules: { perCategoryLimit: 2 } }).rules.perCategoryLimit).toBe(2);
     expect(readBundleConfig({ rules: { minItems: 'oops' } })).toEqual(DEFAULT_BUNDLE_CONFIG);
+    expect(readBundleConfig({ allowDragToBasket: false }).allowDragToBasket).toBe(false);
+  });
+
+  it('supports allowDragToBasket toggle and dynamic 1-to-many bundles', () => {
+    const saved = parseBundleConfigForSave({
+      ...DEFAULT_BUNDLE_CONFIG,
+      allowDragToBasket: false,
+      rules: { ...DEFAULT_BUNDLE_CONFIG.rules, minItems: 1, maxItems: 0 },
+      tiers: [{ id: 'tier-1', minItems: 1, percent: 5, archivedAt: null }],
+    });
+    expect(saved.ok).toBe(true);
+    if (saved.ok) {
+      expect(saved.data.allowDragToBasket).toBe(false);
+      expect(bundleRuleError(saved.data, [{ product: product('a', 'tea'), qty: 1 }])).toBeNull();
+      expect(priceBundle(saved.data, [{ product: product('a', 'tea', 20), qty: 1 }])).toMatchObject({
+        units: 1,
+        percent: 5,
+        discount: 1,
+        total: 19,
+      });
+    }
   });
 });
 

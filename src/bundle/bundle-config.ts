@@ -21,7 +21,7 @@ import { z } from 'zod';
 /** "Buy `minItems` or more products in one bundle, get `percent`% off that bundle." */
 export const bundleTierSchema = z.object({
   id: z.string().trim().min(1).max(100),
-  minItems: z.number().int().min(2, 'A tier needs at least 2 items').max(100),
+  minItems: z.number().int().min(1, 'A tier needs at least 1 item').max(100),
   percent: z.number().min(0.01, 'Discount must be more than 0%').max(90, 'Discount can be at most 90%'),
   archivedAt: z.string().nullable().optional(),
 });
@@ -33,6 +33,8 @@ export const bundleConfigSchema = z
   .object({
     /** Off = the /bundle page shows "unavailable" and checkout rejects bundles. */
     enabled: z.boolean(),
+    /** On = customers can drag and drop their completed bundle as a whole into the basket. */
+    allowDragToBasket: z.boolean().default(true),
 
     /** Page copy. */
     page: z.object({
@@ -136,6 +138,7 @@ export const BUNDLE_CMS_KEY = 'bundle';
 
 export const DEFAULT_BUNDLE_CONFIG: BundleConfig = {
   enabled: true,
+  allowDragToBasket: true,
   page: {
     title: 'Build your bundle',
     subtitle: 'Mix & match your favourites into one bundle, and save more the more you add.',
