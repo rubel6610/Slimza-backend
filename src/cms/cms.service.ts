@@ -35,6 +35,10 @@ import {
   parseDiscoveryPackForSave,
 } from '../discovery-pack/discovery-pack-config.js';
 import {
+  FAQ_CMS_KEY,
+  parseFaqForSave,
+} from '../faq/faq-config.js';
+import {
   parseProductDisclaimerForSave,
   PRODUCT_DISCLAIMER_CMS_KEY,
 } from '../product-disclaimer/product-disclaimer-config.js';
@@ -202,6 +206,11 @@ export class CmsService {
     }
     if (key === TESTIMONIALS_CMS_KEY) {
       const parsed = parseTestimonialsForSave(data);
+      if (!parsed.ok) throw new BadRequestException(parsed.message);
+      data = parsed.data;
+    }
+    if (key === FAQ_CMS_KEY) {
+      const parsed = parseFaqForSave(data);
       if (!parsed.ok) throw new BadRequestException(parsed.message);
       data = parsed.data;
     }

@@ -19,6 +19,7 @@ export const CMS_ARCHIVABLE_LISTS: Record<string, CmsArchivableList> = {
   bundle: { path: 'tiers', label: 'Discount tier' },
   blog_categories: { path: null, label: 'Blog category' },
   wellness_hub: { path: 'groups', label: 'Hub group' },
+  faq: { path: 'items', label: 'FAQ item' },
 };
 
 export type CmsItem = Record<string, unknown> & { id?: unknown; archivedAt?: unknown };
@@ -34,7 +35,7 @@ const itemId = (item: unknown): string | null =>
 
 /** Best-effort display name for error messages. */
 function describeItem(item: CmsItem): string {
-  const candidate = item.name ?? item.label ?? item.title ?? item.eyebrow;
+  const candidate = item.name ?? item.label ?? item.title ?? item.question ?? item.eyebrow;
   const text = Array.isArray(candidate)
     ? candidate.filter((part) => typeof part === 'string').join(' ')
     : typeof candidate === 'string'
